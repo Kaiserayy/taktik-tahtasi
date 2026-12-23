@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maç Analizi</title>
+<meta name="claude:search" content="Futbol maçındaki bir pozisyonu iki boyutlu, kuş bakışı sahada numaralı yuvarlaklarla yeniden kuran analiz uygulaması. Oyuncular sürüklenir; pas, koşu, top sürme ve şut dokunarak eklenir. Pozisyon skor tabelası, donan anlatım kareleri, ofsayt çizgisi, gol yazısı ve ağır çekim tekrarla oynar, video olarak kaydedilir (match analysis, tactics board).">
+<meta name="theme-color" content="#1f4837">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maç Analizi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="simge-180.png">
+<!--FONT-->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="liste"><b id="baslik"></b><small>Pozisyonlar</small></button>
+  <button id="geri" class="ik" aria-label="Geri al"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button id="ileri" class="ik" aria-label="Yinele"><svg viewBox="0 0 24 24"><path d="m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
+  <button id="izle" class="ana">İzle</button>
+</header>
+<main id="sahne"><canvas id="c" aria-label="Saha"></canvas><p id="ipucu" role="status"></p></main>
+<section id="panel">
+  <nav id="sekme"></nav>
+  <div id="ic"></div>
+</section>
+<footer id="oynat" hidden>
+  <button id="dur" class="ana" aria-label="Oynat veya duraklat"></button>
+  <input id="zaman" type="range" min="0" max="1000" value="0" aria-label="Zaman">
+  <button id="kaydet">Video kaydet</button>
+</footer>
+<div id="perde" hidden><div role="dialog" aria-modal="true" id="kutu"></div></div>
+<script src="motor.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
