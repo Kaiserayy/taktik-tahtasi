@@ -338,7 +338,7 @@ const pace = u => { const a = .14, k = 1 / (1 - a); return u < a ? k * u * u / (
 const turn = (a, b, t) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * t; };
 
 /* ---- oynatma: kareyi ve sıra numaralı çizgileri zamana çevirir ---- */
-const SPEED = { run: 11, drib: 9, pass: 27, shot: 40 }, ease = u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+const SPEED = { run: 11, drib: 9, pass: 27, shot: 40 }, ease = u => u * u * (3 - 2 * u);
 // Top oyuncunun ayağına yakın durur: disk ve figür için aralık farklı
 const isFig = () => !!cam.opt?.().fig, gap = (p, b, fig = isFig()) => fig ? .47 * (p?.s || 1) + .6 * (b?.s || 1) : 1.85 * (p?.s || 1) + .62 * (b?.s || 1), reach = (p, b) => 1.85 * (p?.s || 1) + .95 * (b?.s || 1) + .9;
 function tuck(items, fig = isFig()) {
@@ -478,7 +478,7 @@ function compile(A, B, fld, op) {
   if (B) A.items.forEach(i => { const b = B.items.find(q => q.id === i.id); if (b) { const d = [b.x - pos[i.id][0], b.z - pos[i.id][1]]; if (Math.hypot(...d) > .02) { res[i.id] = d; far = Math.max(far, Math.hypot(...d)); } } });
   // istasyonlar: yerinde duran oyuncu en yakın alete geçer
   for (const p of pl) { if (react[p.id] || segs[p.id] || res[p.id] || kicks[p.id]) continue; let b = null, m = 1e9; for (const i of G) { if (!USE[i.k].st || used.has(i.id) || segs[i.id] || res[i.id]) continue; const d = Math.hypot(i.x - p.x, i.z - p.z), e = Gear.ext(i.k); if (d < Math.max(e.x, e.z) * (i.s || 1) + 1.9 && d < m) { m = d; b = i; } } if (b) { stat[p.id] = b; used.add(b.id); } }
-  ns = Object.keys(stat).length; dur = Math.max(t, far > .05 ? Math.min(4, Math.max(.9, far / 13)) : 0, B ? .5 : 0, ns ? 5.4 : 0); users = Object.fromEntries(Object.entries(stat).map(([p, g]) => [g.id, p]));
+  ns = Object.keys(stat).length; dur = Math.max(t, far > .05 ? Math.min(2.6, Math.max(.75, far / 17)) : 0, B ? .5 : 0, ns ? 5.4 : 0); users = Object.fromEntries(Object.entries(stat).map(([p, g]) => [g.id, p]));
   function state(tt) {
     tt = Math.max(0, tt); const out = {}, e = dur ? ease(Math.min(1, tt / dur)) : 1, net = [0, 0], damp = q => tt > q.t ? Math.exp(-(tt - q.t) * 3.2) : 0;
     for (const q of fx) if (q.field != null) net[q.field] = damp(q) * Math.sin(Math.min(1, (tt - q.t) * 6) * 1.6) * .5;
