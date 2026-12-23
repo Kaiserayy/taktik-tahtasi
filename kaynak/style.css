@@ -95,12 +95,12 @@ body.full #stage>canvas{top:0;height:100%}
  header{padding:3px 8px}header button{min-height:38px}header .ic{width:38px}header svg{width:19px;height:19px}.name b{font-size:17px}.name small{font-size:12px}
  #dock{padding:2px 6px 3px}#dock button{min-height:43px;font-size:12.5px;border-radius:10px}#dock svg{width:19px;height:19px}
  #time{padding:2px 8px 0;row-gap:2px}#time button,#time select{min-height:36px}#time .ic{width:36px}#bPlay{width:46px}#frames button{min-width:36px}#time svg{width:19px;height:19px}#time #scrub{flex:1 0 100%;order:-1;min-height:22px}#time #bLoop,#time #speed{order:0}#time #speed{width:56px;padding:4px 8px}#time #frames{flex:1 1 0}
- body.split #time{display:none}body.split #panel{position:relative;grid-area:t;max-height:none;height:min(56dvh,430px);box-shadow:none;border-radius:16px 16px 0 0}body.split .ph{padding:2px 6px 0 14px}body.split .ph h2{font-size:18px}body.split .ph .ic{min-height:34px;height:34px}body.split #pbody{padding-top:2px}
+ body.split .ph{padding:2px 6px 0 14px}body.split .ph h2{font-size:18px}body.split .ph .ic{min-height:34px;height:34px}body.split #pbody{padding-top:2px}
 }
 
 .tk.on,.tk.on:hover{background:none;color:#fff}#insp.dock .qa button{padding:6px 3px}
 @media(max-width:819px) and (min-height:521px),(max-width:819px) and (orientation:portrait){
- body.split #panel{height:min(58dvh,450px)}.seg button{min-height:34px}.hs{margin:2px -3px;padding:3px}.hs>button:not(.sw):not(.tk){min-height:32px;padding:2px 10px}.mini{gap:1px;padding:4px 2px 2px}.mini .tk i{width:31px;height:31px;font-size:15px}.pe{margin:5px 0;padding:6px 8px}.pe .lb{margin-top:2px}.pe input[type=text],.pe .pr button{min-height:34px}.lb .sw{width:28px;height:28px;min-height:28px}.lb .hs{margin:0}.hs input[type=color]{width:32px;height:32px}
+ .seg button{min-height:34px}.hs{margin:2px -3px;padding:3px}.hs>button:not(.sw):not(.tk){min-height:32px;padding:2px 10px}.mini{gap:1px;padding:4px 2px 2px}.mini .tk i{width:31px;height:31px;font-size:15px}.pe{margin:5px 0;padding:6px 8px}.pe .lb{margin-top:2px}.pe input[type=text],.pe .pr button{min-height:34px}.lb .sw{width:28px;height:28px;min-height:28px}.lb .hs{margin:0}.hs input[type=color]{width:32px;height:32px}
 }
 @media(max-width:560px){#time{column-gap:5px}#time #bAdd{padding:0 7px}}
 #dlg p{white-space:pre-line}
@@ -145,3 +145,9 @@ i.big{display:block;margin:10px 0 8px;border-radius:12px;overflow:hidden;aspect-
 @media(min-width:1240px) and (min-height:521px){body.cap:not(.pan):not(.full) #stage>canvas{height:calc(100% - 82px)}body:not(.pan):not(.full) #cap{top:6px;bottom:auto;left:calc(50% + 40px);max-width:calc(100% - 780px);font-size:14px;background:none;padding:0 4px;min-height:36px}}
 @media(orientation:landscape) and (max-height:520px){#dock button{min-height:42px}#dock svg{width:17px;height:17px}}
 body.full #stage>canvas{top:0;height:100%}body.full #cap{bottom:0;border-radius:0}
+
+@media(max-width:819px) and (min-height:521px),(max-width:819px) and (orientation:portrait){
+ #panel{overflow:hidden;max-height:56%;border-radius:18px 18px 0 0;transition:height .18s ease-out}#panel.dr{height:var(--sh);max-height:none}#panel.dr #pbody{flex:1 1 0}#panel.cek{transition:none}
+ .ph,body.split .ph{position:relative;flex:none;height:58px;padding:12px 6px 0 14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.ph h2{font-size:18px}.ph .ic{min-height:40px;height:40px}
+ .ph::before{content:"";position:absolute;top:7px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:#ffffff80}#pbody{flex:0 1 auto;min-height:0}
+}
