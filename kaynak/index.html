@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taktik Tahtası</title>
+<meta name="claude:search" content="Futbol antrenörleri için 3 boyutlu taktik tahtası. Perspektif sahaya oyuncu, top ve 30 çeşit antrenman malzemesi yerleştirilir; pas, koşu ve şut okları sırayla canlandırılır. Oyuncular engelden atlar, slalom yapar, kutuya sıçrar. Hazır çalışmalar sahne sahne oynar, taktik testi, sunum modu, pas açısı ve alan hakimiyeti analizi vardır. Video, GIF, resim veya PDF olarak kaydedilir. Yeşil saha görünümlü, kart menülü bir antrenman çizim uygulaması (tactics board, drill designer).">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="bMenu" class="name" data-tab="proje"><b id="pname">Taktik Tahtası</b><small>Projeler</small></button>
+  <span class="grow"></span>
+  <button id="bUndo" class="ic" aria-label="Geri al"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button id="bRedo" class="ic" aria-label="Yinele"><svg viewBox="0 0 24 24"><path d="m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
+  <button id="bFull" class="ic" aria-label="Sadece saha"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+  <button id="bShare" class="main" data-tab="paylas">Paylaş</button>
+</header>
+<nav id="dock"></nav>
+<aside id="panel" hidden><div class="ph"><h2 id="ptitle"></h2><button id="pclose" class="ic" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="pbody"></div></aside>
+<main id="stage">
+  <canvas id="gl"></canvas><canvas id="over" tabindex="0" aria-label="Saha"></canvas>
+  <p id="wait">Saha hazırlanıyor…</p>
+  <div id="hint" hidden><span></span><button id="hintx">Bitti</button></div>
+  <input type="color" id="vcol" tabindex="-1" aria-label="Yelek rengi" value="#ffe600">
+  <div id="chips"></div>
+  <div id="zoom"><button data-z="+" aria-label="Yakınlaştır">+</button><button data-z="-" aria-label="Uzaklaştır">−</button><button data-z="v" aria-label="Kamera açısı"><svg viewBox="0 0 24 24"><path d="M7 5h10l4 14H3zM5 12h14"/></svg></button></div>
+  <div id="recv" hidden><canvas id="rc"></canvas><p><i></i><span id="rtxt">Kaydediliyor</span><button id="rstop">İptal</button></p></div>
+  <div id="cap" hidden></div>
+  <div id="mode" hidden></div>
+  <button id="bExit" hidden>Çık</button>
+</main>
+<div id="insp" hidden></div>
+<div id="ctx" hidden></div>
+<footer id="time">
+  <button id="bPlay" class="main" aria-label="Oynat"></button>
+  <div id="frames"></div>
+  <button id="bAdd" aria-label="Kare ekle">+ Kare</button>
+  <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Zaman">
+  <button id="bMore" class="ic" aria-label="Diğer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></svg></button>
+  <div id="more" hidden><button id="bLoop" aria-label="Tekrarla" aria-pressed="false">Tekrarla</button><button id="bTakip" aria-label="Topu takip et" title="Topu takip et" aria-pressed="false">Topu takip et</button><button id="bDelF" aria-label="Kareyi sil">Kareyi sil</button><label>Hız <select id="speed" aria-label="Hız"><option value=".5">0,5x</option><option value=".75">0,75x</option><option value="1" selected>1x</option><option value="1.5">1,5x</option><option value="2">2x</option></select></label></div>
+</footer>
+<div id="dlg" hidden><div role="dialog" aria-modal="true"><p></p><div></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://unpkg.com/three@0.160.0/build/three.min.js"><\/script>')</script>
+<script src="gear.js"></script>
+<script src="scene.js"></script>
+<script src="export.js"></script>
+<script src="live.js"></script>
+<script src="plans.js"></script>
+<script src="drills.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
