@@ -334,7 +334,24 @@ function along(q, u) { // tempo eğrisi üzerinde konum
   const c = Math.max(0, Math.min(1, u)) * q.T; let a = 0, b = q.cc.length - 1; while (b - a > 1) { const m = a + b >> 1; q.cc[m] <= c ? a = m : b = m; } const f = (c - q.cc[a]) / ((q.cc[b] - q.cc[a]) || 1), mix = (x, y) => x + (y - x) * f, k = f > .5 ? b : a;
   return { p: [mix(q.P[a][0], q.P[b][0]), mix(q.P[a][1], q.P[b][1])], d: mix(q.s[a], q.s[b]), y: mix(q.H[a], q.H[b]), act: q.act[k], w: mix(q.W[a], q.W[b]), r: Math.atan2(q.P[b][1] - q.P[a][1], q.P[b][0] - q.P[a][0]) };
 }
-const pace = u => { const a = .14, k = 1 / (1 - a); return u < a ? k * u * u / (2 * a) : u > 1 - a ? 1 - k * (1 - u) ** 2 / (2 * a) : k * (u - a / 2); };
+// Uç hızları verilmiş yumuşak eğri: m0 ve m1 ortalama hızın katıdır
+const her = (u, a, b) => { const v = u * u, w = v * u; return 3 * v - 2 * w + a * (w - 2 * v + u) + b * (w - v); }, pc = (q, u) => q.m ? her(u, ...q.m) : pace(u);
+// Art arda gelen sahneleri bağlar: koşan oyuncu sınırda durmaz, hızını sonraki sahneye taşır
+function flow(tl) {
+  const len = v => Math.hypot(...v);
+  for (let k = 1; k < tl.length; k++) {
+    const A = tl[k - 1], B = tl[k], ka = A.c.dur / A.d, kb = B.c.dur / B.d; if (B.i !== A.i + 1) continue;
+    for (const id in B.c.edge) {
+      const a = A.c.edge[id]?.b, b = B.c.edge[id].a; if (!a || !b || b.fix) continue; const va = a.v.map(q => q * ka), vb = b.v.map(q => q * kb), la = len(va), lb = len(vb); if (la < .3 || lb < .3) continue;
+      const c = (va[0] * vb[0] + va[1] * vb[1]) / la / lb; let V;
+      if (a.fix) V = va.map(q => q * Math.min(1, 2 * lb / la) * Math.max(0, Math.min(1, 1 + c)));
+      else if (a.q || b.q) { const m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, c), D = a.q ? va.map(q => q / la) : vb.map(q => q / lb); V = D.map(q => q * m); }
+      else { V = [(va[0] + vb[0]) / 2, (va[1] + vb[1]) / 2]; const m = Math.min(1, 2 * Math.min(la, lb) / (len(V) || 1)) * Math.max(0, Math.min(1, 1 + c)); V = V.map(q => q * m); }
+      const n = len(V); if (!a.fix) a.q ? (a.q.m ||= [0, 0])[1] = n / la : (A.c.bend[id] ||= [[0, 0], [0, 0]])[1] = V.map(q => q * A.d); b.q ? (b.q.m ||= [0, 0])[0] = n / lb : (B.c.bend[id] ||= [[0, 0], [0, 0]])[0] = V.map(q => q * B.d);
+    }
+  }
+}
+const pace = u => { const a = .24, k = 1 / (1 - a); return u < a ? k * u * u / (2 * a) : u > 1 - a ? 1 - k * (1 - u) ** 2 / (2 * a) : k * (u - a / 2); };
 const turn = (a, b, t) => { const d = ((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return a + d * t; };
 
 /* ---- oynatma: kareyi ve sıra numaralı çizgileri zamana çevirir ---- */
@@ -396,11 +413,11 @@ function roam(P, FB, full, b0) {
 }
 // Kaleci nerede durur: topla kalenin ortası arasında, uzak topta önde, yakında açıyı daraltarak
 function keepAt(c, g) { const u = vU(c[0] - g[0], c[1] - g[1]), d = vD(c, g), r = d < 18 ? Math.max(1.2, Math.min(3.6, d * .3)) : 2.6 + Math.min(8, (d - 18) * .16); return [g[0] + vC(u[0] * Math.min(r, 4.2), 3), g[1] + u[1] * Math.max(1, r)]; }
-function defend(A, state, dur, segs, G, fig, fld, ev, style, atk, back) {
+function defend(A, state, dur, segs, G, fig, fld, ev, style, atk, back, v0) {
   const ball = A.items.find(i => i.t === 'ball' && segs[i.id]); if (!ball) return {}; const f = FIELDS[fld?.type] || FIELDS.tam, FB = bounds(f), full = f.l > 60, Z = DST[style] || DST.denge, P = A.items.filter(i => i.t === 'p'), T = { a: P.filter(i => i.tm === 'a'), b: P.filter(i => i.tm === 'b') }; if (!T.a.length || !T.b.length) return {};
   const free = P.filter(i => i.tm !== 'c' && !segs[i.id] && !G.some(g => USE[g.k].st && Math.hypot(g.x - i.x, g.z - i.z) < 4)); if (!free.length) return {};
-  const dt = .1, N = Math.ceil(dur / dt), out = {}, S = {}, sep = Math.max(...P.map(i => i.s || 1)) * (fig ? 1.7 : 3.3), at0 = Object.fromEntries(state(0).items.map(i => [i.id, i])), cl = (v, m) => Math.max(-m, Math.min(m, v)), un = vU, D2 = vD;
-  for (const i of free) { S[i.id] = { x: i.x, z: i.z, vx: 0, vz: 0, c: 0, r: null }; out[i.id] = [[i.x, i.z, 0, null, 0]]; }
+  const N = Math.ceil(dur / .1), dt = dur / N, out = {}, S = {}, sep = Math.max(...P.map(i => i.s || 1)) * (fig ? 1.7 : 3.3), at0 = Object.fromEntries(state(0).items.map(i => [i.id, i])), cl = (v, m) => Math.max(-m, Math.min(m, v)), un = vU, D2 = vD;
+  for (const i of free) { { const v = v0?.[i.id] || [0, 0]; S[i.id] = { x: i.x, z: i.z, vx: v[0], vz: v[1], c: 0, r: null }; } out[i.id] = [[i.x, i.z, 0, null, 0]]; }
   const tied = new Set(ev.flatMap(e => [e.by, e.to]).filter(Boolean)), rm = atk ? roam(P, FB, full, [at0[ball.id].x, at0[ball.id].z]) : null, M = mind(P, FB, full, sep, [at0[ball.id].x, at0[ball.id].z], Z);
   let poss = null, c0 = null; const b0 = [at0[ball.id].x, at0[ball.id].z];
   for (let k = 1; k <= N; k++) {
@@ -428,7 +445,7 @@ function defend(A, state, dur, segs, G, fig, fld, ev, style, atk, back) {
   for (const i of free) { const t = out[i.id]; for (let k = 1; k <= N; k++) t[k] ||= t[k - 1]; if (t[N][2] < .4) delete out[i.id]; } out.dt = dt; return out;
 }
 function compile(A, B, fld, op) {
-  const O = { ...cam.opt?.(), ...op }, fig = !!O.fig, spawn = {}, marks = [], ev = [], own = {}, bands = {}, react = {}, res = {}, stat = {}; let users = {}, ns = 0, dur = 0; A = { ...A, items: [...tuck(A.items, fig)] }; if (B) B = { ...B, items: tuck(B.items, fig) };
+  const O = { ...cam.opt?.(), ...op }, fig = !!O.fig, spawn = {}, bend = {}, edge = {}, marks = [], ev = [], own = {}, bands = {}, react = {}, res = {}, stat = {}; let users = {}, ns = 0, dur = 0; A = { ...A, items: [...tuck(A.items, fig)] }; if (B) B = { ...B, items: tuck(B.items, fig) };
   const pos = {}, endR = {}, segs = {}, L = [], kicks = {}, recv = {}, last = {}, fx = [], push = (id, s) => (segs[id] ||= []).push(s); const pos0 = {}; A.items.forEach(i => { pos[i.id] = pos0[i.id] = [i.x, i.z]; });
   const pl = A.items.filter(i => i.t === 'p'), bl = A.items.filter(i => i.t === 'ball'), G = A.items.filter(usable), med = G.filter(i => i.k === 'medball'), used = new Set(), idle = [], f = FIELDS[fld?.type] || FIELDS.tam, FB = bounds(f);
   const close = (set, p, r) => { let b, m = r; for (const i of set) { const d = Math.hypot(pos[i.id][0] - p[0], pos[i.id][1] - p[1]); if (d < m) { m = d; b = i; } } return b; };
@@ -444,10 +461,10 @@ function compile(A, B, fld, op) {
         for (const h of q.hit) if (h.U.m === 'weave' || h.U.m === 'top' || h.U.m === 'gate') { let u = 0; while (u < 1 && along(q, pace(u)).d < q.s[h.bk] - 1) u += .02; fx.push({ id: h.i.id, k: h.U.m === 'gate' ? 'weave' : h.U.m, t: t + u * d, a: along(q, pace(u)).r }); }
         const tw = G.find(i => USE[i.k].tow && !used.has(i.id) && Math.hypot(pos[i.id][0] + Math.cos(i.r || 0) * USE[i.k].tow * (i.s || 1) - pos[id][0], pos[i.id][1] + Math.sin(i.r || 0) * USE[i.k].tow * (i.s || 1) - pos[id][1]) < 3.4);
         if (tw) { const T = USE[tw.k].tow * (tw.s || 1); used.add(tw.id); push(tw.id, { tow: id, q, T, t0: t, t1, k: tw.k }); endR[tw.id] = a; pos[tw.id] = [e[0] - Math.cos(a) * T, e[1] - Math.sin(a) * T]; }
-        pos[id] = e; if (l.k === 'drib' && ball) { const D = gap(who, ball, fig); push(ball.id, { foll: id, D, from: pos[ball.id], t0: t, t1 }); pos[ball.id] = [e[0] + Math.cos(a) * D, e[1] + Math.sin(a) * D]; }
+        pos[id] = e; if (l.k === 'drib' && ball) { const D = gap(who, ball, fig); push(ball.id, { foll: id, D, from: pos[ball.id], h0: q.P[0], t0: t, t1 }); pos[ball.id] = [e[0] + Math.cos(a) * D, e[1] + Math.sin(a) * D]; }
         continue;
       }
-      let d = Math.max(.45, plen(P) / SPEED[l.k]), e = P[P.length - 1]; const w = G.find(i => USE[i.k].wall && inBox(i, e, 1.7)), rc = l.k === 'pass' && !w && close(pl.filter(q => q !== o.by), e, 3.2), lp = ball && last[ball.id], hd = !!(lp?.air && lp.to === o.by?.id && lp.to && t - .15 - lp.t1 < .12 && (l.k === 'shot' || l.air)), long = l.air || l.k === 'shot' || plen(P) > 24, lead = !ball || hd || !o.by || carry[ball.id] ? 0 : long ? .46 : .3, t0 = hd ? lp.t1 : t + Math.max(ball && carry[ball.id] || 0, rc && arr[rc.id] ? arr[rc.id] - d : 0, lead); if (!ball) idle.push(l.id); L.push({ l, t0, t1: t0 + d }); const pre = P[P.length - 2], inn = Math.atan2(e[1] - pre[1], e[0] - pre[0]); 
+      let d = Math.max(.45, plen(P) / SPEED[l.k]), e = P[P.length - 1]; const w = G.find(i => USE[i.k].wall && inBox(i, e, 1.7)), rc = l.k === 'pass' && !w && close(pl.filter(q => q !== o.by), e, 3.2), lp = ball && last[ball.id], hd = !!(lp?.air && lp.to === o.by?.id && lp.to && t - .15 - lp.t1 < .12 && (l.k === 'shot' || l.air)), long = l.air || l.k === 'shot' || plen(P) > 24, lead = !ball || hd || !o.by || carry[ball.id] ? 0 : !fig ? .12 : long ? .46 : .3, t0 = hd ? lp.t1 : t + Math.max(ball && carry[ball.id] || 0, rc && arr[rc.id] ? arr[rc.id] - d : 0, lead); if (!ball) idle.push(l.id); L.push({ l, t0, t1: t0 + d }); const pre = P[P.length - 2], inn = Math.atan2(e[1] - pre[1], e[0] - pre[0]); 
       own[l.id] = [o.by?.id, rc?.id].filter(Boolean); ev.push({ t: t0, id: l.id, by: o.by?.id, to: rc?.id, k: l.k, w: !!w, e, d });
       for (const m of G) if (USE[m.k].hop) for (let u = 0; u <= 1; u += .04) { const q = at(P, plen(P) * u); if (inBox(m, q, 1.2)) { fx.push({ id: m.id, k: 'hop', t: t0 + d * u - .22 }); break; } }
       if (id) {
@@ -471,14 +488,16 @@ function compile(A, B, fld, op) {
       }
       end = Math.max(end, d + t0 - t);
     }
-    t += end + .15;
+    t += end + (fig ? .15 : .04);
   }
-  dur = t; if (O.react !== false && t > 0) { Object.assign(react, defend(A, state, t, segs, G, fig, fld, ev, O.dst, O.atk, !!B)); for (const k in react) if (k !== 'dt') { const e = react[k][react[k].length - 1]; pos[k] = [e[0], e[1]]; } }
+  dur = t; if (O.react !== false && t > 0) { Object.assign(react, defend(A, state, t, segs, G, fig, fld, ev, O.dst, O.atk, !!B, O.v0)); for (const k in react) if (k !== 'dt') { const e = react[k][react[k].length - 1]; pos[k] = [e[0], e[1]]; } }
   let far = 0;
   if (B) A.items.forEach(i => { const b = B.items.find(q => q.id === i.id); if (b) { const d = [b.x - pos[i.id][0], b.z - pos[i.id][1]]; if (Math.hypot(...d) > .02) { res[i.id] = d; far = Math.max(far, Math.hypot(...d)); } } });
   // istasyonlar: yerinde duran oyuncu en yakın alete geçer
   for (const p of pl) { if (react[p.id] || segs[p.id] || res[p.id] || kicks[p.id]) continue; let b = null, m = 1e9; for (const i of G) { if (!USE[i.k].st || used.has(i.id) || segs[i.id] || res[i.id]) continue; const d = Math.hypot(i.x - p.x, i.z - p.z), e = Gear.ext(i.k); if (d < Math.max(e.x, e.z) * (i.s || 1) + 1.9 && d < m) { m = d; b = i; } } if (b) { stat[p.id] = b; used.add(b.id); } }
-  ns = Object.keys(stat).length; dur = Math.max(t, far > .05 ? Math.min(2.6, Math.max(.75, far / 17)) : 0, B ? .5 : 0, ns ? 5.4 : 0); users = Object.fromEntries(Object.entries(stat).map(([p, g]) => [g.id, p]));
+  ns = Object.keys(stat).length; dur = Math.max(t, far > .05 ? Math.min(1.9, Math.max(.85, far / 17)) : 0, B ? .5 : 0, ns ? 5.4 : 0); users = Object.fromEntries(Object.entries(stat).map(([p, g]) => [g.id, p]));
+  // sahne sınırındaki hızlar
+  for (const i of A.items) { const id = i.id, g = segs[id], d = res[id], R = react[id]; if (R) { const a = R[R.length - 2], b = R[R.length - 1], x = d ? 0 : 1; edge[id] = { a: { fix: 1, v: [0, 0] }, b: { fix: 1, v: [(b[0] - a[0]) / react.dt * x, (b[1] - a[1]) / react.dt * x] } }; } else if (g) { const f = g[0], l = g[g.length - 1], e = {}, dir = (q, k) => { const r = along(q, k).r, v = q.L / (g.find(s => s.q === q).t1 - g.find(s => s.q === q).t0); return [Math.cos(r) * v, Math.sin(r) * v]; }; if (i.t !== 'p' || d && Math.hypot(...d) > 1.5) continue; if (f.q && f.t0 < .02 && !kicks[id]?.some(k => k.t < .3)) e.a = { q: f.q, v: dir(f.q, .02) }; if (l.q && dur - l.t1 < .2) e.b = { q: l.q, v: dir(l.q, .98) }; edge[id] = e; } else if (d && !stat[id]) { const v = [d[0] / dur, d[1] / dur]; edge[id] = { a: { v }, b: { v } }; } }
   function state(tt) {
     tt = Math.max(0, tt); const out = {}, e = dur ? ease(Math.min(1, tt / dur)) : 1, net = [0, 0], damp = q => tt > q.t ? Math.exp(-(tt - q.t) * 3.2) : 0;
     for (const q of fx) if (q.field != null) net[q.field] = damp(q) * Math.sin(Math.min(1, (tt - q.t) * 6) * 1.6) * .5;
@@ -490,21 +509,21 @@ function compile(A, B, fld, op) {
         if (s.foll) { // her iki adımda bir dokunuş: top açılır, oyuncu yetişir, ayak değişir
           const h = out[s.foll], q = Math.min(1, u * 5), ph = (h.ph || 0) / Math.PI / 2, f = ph - Math.floor(ph), run = live && h.act !== 'feint', ot = run ? Math.sin(Math.PI * Math.pow(f, .7)) * .8 * Math.min(1, u * 6, (1 - u) * 6) : 0, sd = run ? Math.cos(Math.PI * ph) * .24 * (h.s || 1) * Math.min(1, (1 - u) * 6) : 0;
           let r = h.r0, D = s.D + ot, lat = sd; if (h.act === 'feint') { const w = h.w; if (h.mv === 'ruleta') r = h.r0 + (h.sd || 1) * Math.PI * 2 * sm(w); else lat = -(h.lt || 0) * (h.sd || 1) * (h.s || 1) * (h.mv === 'vucut' ? .9 : .5); }
-          const g = [h.bx + Math.cos(r) * D - Math.sin(r) * lat, h.bz + Math.sin(r) * D + Math.cos(r) * lat]; p = [s.from[0] + (g[0] - s.from[0]) * q, s.from[1] + (g[1] - s.from[1]) * q]; o.y = 0; continue; }
-        if (s.tow) { const z = along(s.q, pace(u)), k = Math.min(1, z.d / 2.5), bk = z.d > s.T ? at(s.q.P, z.d - s.T, s.q.s) : [s.q.P[0][0] - Math.cos(s.q.r0 ??= along(s.q, .01).r) * (s.T - z.d), s.q.P[0][1] - Math.sin(s.q.r0) * (s.T - z.d)], a = Math.atan2(z.p[1] - bk[1], z.p[0] - bk[0]), g = [z.p[0] - Math.cos(a) * s.T, z.p[1] - Math.sin(a) * s.T]; p = [i.x + (g[0] - i.x) * k, i.z + (g[1] - i.z) * k]; o.r = turn(i.r || 0, a, k); if (live && s.k === 'chute') { o.y = .25 * k; o.sc = [1, 1 + .1 * Math.sin(tt * 17) * k, 1 + .1 * Math.cos(tt * 14) * k]; } continue; }
+          const g = [h.bx + Math.cos(r) * D - Math.sin(r) * lat, h.bz + Math.sin(r) * D + Math.cos(r) * lat]; { const w = [s.from[0] - s.h0[0] + h.bx, s.from[1] - s.h0[1] + h.bz]; p = [w[0] + (g[0] - w[0]) * q, w[1] + (g[1] - w[1]) * q]; } o.y = 0; continue; }
+        if (s.tow) { const z = along(s.q, pc(s.q, u)), k = Math.min(1, z.d / 2.5), bk = z.d > s.T ? at(s.q.P, z.d - s.T, s.q.s) : [s.q.P[0][0] - Math.cos(s.q.r0 ??= along(s.q, .01).r) * (s.T - z.d), s.q.P[0][1] - Math.sin(s.q.r0) * (s.T - z.d)], a = Math.atan2(z.p[1] - bk[1], z.p[0] - bk[0]), g = [z.p[0] - Math.cos(a) * s.T, z.p[1] - Math.sin(a) * s.T]; p = [i.x + (g[0] - i.x) * k, i.z + (g[1] - i.z) * k]; o.r = turn(i.r || 0, a, k); if (live && s.k === 'chute') { o.y = .25 * k; o.sc = [1, 1 + .1 * Math.sin(tt * 17) * k, 1 + .1 * Math.cos(tt * 14) * k]; } continue; }
         if (s.gs) { const k = sm(u), v = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]); p = [s.a[0] + (s.b[0] - s.a[0]) * k, s.a[1] + (s.b[1] - s.a[1]) * k]; o.r = Math.atan2(s.lk[1] - p[1], s.lk[0] - p[0]); if (live) { o.act = 'shuf'; o.ph = v * k * 2.6; } continue; }
         if (s.dive) { o.hi = s.hi; const k = sm(u), bk = Math.max(0, Math.min(1, (tt - s.t1 - .7) / .6)); p = [p[0] + s.dx * k, p[1]]; if (bk < 1) { o.act = 'dive'; o.w = k * (1 - bk); o.dv = s.dive; { const up = f.l <= 60 || i.z < 0; o.r = up ? Math.PI / 2 : -Math.PI / 2; o.ds = up ? -1 : 1; } o.y = live ? Math.sin(Math.PI * u) * .7 : 0; } continue; }
-        if (s.q && i.t === 'g') { p = along(s.q, pace(u)).p; continue; }
-        if (s.q) { const z = along(s.q, pace(u)), slow = s.q.hit.length && z.act === 'lad' ? 5.2 : 1.45; p = z.p; o.y = z.y; { const m = at(s.q.P, z.d - .6, s.q.s), h = at(s.q.P, z.d + .6, s.q.s); o.r0 = o.r = Math.atan2(h[1] - m[1], h[0] - m[0]); } if (live) { o.act = z.act || 'run'; o.ph = z.d * slow; o.w = z.w; if (o.act === 'feint') { o.mv = s.q.mv; o.sd = Math.round(s.q.P[0][0]) & 1 ? 1 : -1; } } else if (z.y > .3) o.act = 'squat'; continue; }
+        if (s.q && i.t === 'g') { p = along(s.q, pc(s.q, u)).p; continue; }
+        if (s.q) { const z = along(s.q, pc(s.q, u)), slow = s.q.hit.length && z.act === 'lad' ? 5.2 : 1.45; p = z.p; o.y = z.y; { const m = at(s.q.P, z.d - .6, s.q.s), h = at(s.q.P, z.d + .6, s.q.s); o.r0 = o.r = Math.atan2(h[1] - m[1], h[0] - m[0]); } if (live) { o.act = z.act || 'run'; o.ph = z.d * slow; o.w = z.w; if (o.act === 'feint') { o.mv = s.q.mv; o.sd = Math.round(s.q.P[0][0]) & 1 ? 1 : -1; } } else if (z.y > .3) o.act = 'squat'; continue; }
         if (s.k === 'set') { p = at(s.P, plen(s.P) * sm(u)); o.y = 0; continue; } const len = plen(s.P), v = s.k === 'pass' || s.k === 'shot' ? (s.air ? u : 1 - Math.pow(1 - u, 1.5)) : ease(u); p = at(s.P, len * v); o.y = (s.air ? Math.sin(Math.PI * u) * s.air : 0) + (s.y0 || 0) * (1 - u) + (s.y1 || 0) * u; if (!live) { const q = tt - s.t1; if (s.dr) o.y = Math.max(0, s.y1 * (1 - (q / .34) ** 2)); else if (s.air && s.rc && !s.y1) { const k = q / .5; o.y = k < 1 ? .75 * Math.abs(Math.sin(k * Math.PI * 2)) * (1 - k) : 0; } } else if (i.t === 'ball') { const q = len * v; o.tr = [at(s.P, Math.max(0, q - (s.k === 'shot' ? 5 : 3))), p, o.y]; } if (i.t === 'g' && i.k === 'medball' && u < 1) o.rz = -u * 9;
       }
       const go = o.act === 'run' || o.act === 'jump' || o.act === 'lad' || o.act === 'dive' || o.act === 'feint', ps = i.s || 1;
       if (o.act === 'feint' && o.mv) { const w = o.w, n = [-Math.sin(o.r0), Math.cos(o.r0)], sd = o.sd || 1; if (o.mv === 'ruleta') { o.r = o.r0 + sd * Math.PI * 2 * sm(w); o.ph = w * 7; } else { const v = o.mv === 'makas' ? Math.sin(w * Math.PI * 3) * .42 * Math.sin(Math.PI * w) : Math.sin(w * Math.PI * 2) * .7 * (w < .5 ? .75 : 1); o.lt = v; p = [p[0] + n[0] * v * ps * sd, p[1] + n[1] * v * ps * sd]; } }
-      for (const q of recv[i.id] || []) { const w = (tt - q.t1 + .3) / .72; if (w > 0 && w < 1 && !go) { const B2 = q.P[q.P.length - 1], A2 = q.P[Math.max(0, q.P.length - 2)]; o.act = i.gk ? (q.air ? 'claim' : 'catch') : 'trap'; o.w = w; o.hi = !!q.air; o.r = Math.atan2(A2[1] - B2[1], A2[0] - B2[0]); const g = -Math.sin(Math.PI * w) * .22 * ps; p = [p[0] + Math.cos(o.r) * g, p[1] + Math.sin(o.r) * g]; } }
+      for (const q of fig && recv[i.id] || []) { const w = (tt - q.t1 + .3) / .72; if (w > 0 && w < 1 && !go) { const B2 = q.P[q.P.length - 1], A2 = q.P[Math.max(0, q.P.length - 2)]; o.act = i.gk ? (q.air ? 'claim' : 'catch') : 'trap'; o.w = w; o.hi = !!q.air; o.r = Math.atan2(A2[1] - B2[1], A2[0] - B2[0]); const g = -Math.sin(Math.PI * w) * .22 * ps; p = [p[0] + Math.cos(o.r) * g, p[1] + Math.sin(o.r) * g]; } }
       for (const k of kicks[i.id] || []) { // hazırlık, temas, devam hareketi
-        const [pre, post] = k.k === 'pass' ? [.3, .38] : k.k === 'catch' ? [.3, .9] : k.k === 'head' ? [.34, .4] : [.46, .56], q = tt - k.t, w = q < 0 ? .5 + q / pre * .5 : .5 + q / post * .5; if (w <= 0 || w >= 1 || (go && q < -.12)) continue; o.r = k.a;
+        const [pre, post] = !fig && k.k !== 'catch' && k.k !== 'head' ? [.12, .2] : k.k === 'pass' ? [.3, .38] : k.k === 'catch' ? [.3, .9] : k.k === 'head' ? [.34, .4] : [.46, .56], q = tt - k.t, w = q < 0 ? .5 + q / pre * .5 : .5 + q / post * .5; if (w <= 0 || w >= 1 || (go && q < -.12)) continue; o.r = k.a;
         if (k.thr) { o.act = 'slam'; o.w = w < .35 ? w / .35 : 1 - (w - .35) / .65; continue; } o.act = k.k; o.w = w; if (k.k === 'catch') continue; if (k.k === 'head') { o.y = (o.y || 0) + Math.sin(Math.PI * Math.min(1, w * 1.02)) * 1.15 * ps; continue; }
-        const m = k.k === 'pass' ? .3 : k.k === 'cross' ? .75 : .9, g = (w < .5 ? -Math.sin(Math.PI * w * 2) * m : Math.sin(Math.PI * (w - .5) * 2) * m * .55) * ps; if (!go) p = [p[0] + Math.cos(k.a) * g, p[1] + Math.sin(k.a) * g];
+        const m = !fig ? .3 : k.k === 'pass' ? .3 : k.k === 'cross' ? .75 : .9, g = (w < .5 ? -Math.sin(Math.PI * w * 2) * m : Math.sin(Math.PI * (w - .5) * 2) * m * .55) * ps; if (!go) p = [p[0] + Math.cos(k.a) * g, p[1] + Math.sin(k.a) * g];
       }
       if (i.gk && !o.act && dur && tt < dur && bl.length) { const b = bl.reduce((m, q) => pos0[q.id] ? Math.min(m, Math.hypot(pos0[q.id][0] - i.x, pos0[q.id][1] - i.z)) : m, 99); if (b < 38) { o.act = 'ready'; o.ph = tt * 5; } }
       const g = stat[i.id]; // istasyon
@@ -522,16 +541,16 @@ function compile(A, B, fld, op) {
       const by = users[i.id] && out[users[i.id]]; // aletin tepkisi
       if (by) { const kd = USE[i.k].st, fwd = [Math.cos(by.r), Math.sin(by.r)]; if (by.act === 'lift' || by.act === 'slam') { const rch = by.act === 'lift' ? 1 : .55 + .5 * Math.sin(Math.min(1, by.w) * Math.PI), k = Math.min(1, (tt - .5) * 4, (dur - .5 - tt) * 4); p = [i.x + (by.bx + fwd[0] * rch - i.x) * k, i.z + (by.bz + fwd[1] * rch - i.z) * k]; o.y = k * (by.act === 'lift' ? 1.05 + 1.25 * by.w : 3.2 * by.w); if (by.act === 'lift') o.r = by.r + Math.PI / 2; } else if (kd === 'stand' && by.act === 'squat') { o.rz = Math.sin(tt * 5) * .09; o.rx = Math.cos(tt * 4) * .07; } }
       for (const q of fx) if (q.id === i.id) { const m = damp(q), w = (tt - q.t) * 13; if (!m) continue; if (q.k === 'weave') { if (i.k !== 'cone') { const lr = q.a - (o.r || 0), A = (i.k === 'dummy' ? .2 : .32) * m * Math.sin(w); o.rz = -A * Math.cos(lr); o.rx = A * Math.sin(lr); } } else if (q.k === 'top') { if (i.k !== 'box') { o.rz = .13 * m * Math.sin(w); o.rx = .08 * m * Math.cos(w); } } else if (q.k === 'hop') { const u = (tt - q.t) / .55; if (u > 0 && u < 1) o.y = 4 * u * (1 - u) * 1.5; } else if (q.k === 'hit') o.rx = .12 * m * Math.sin(w * 1.5); else o.sc = [1, 1 - .06 * m * Math.sin(w * .5), 1 + .5 * m * Math.sin(Math.min(1, (tt - q.t) * 6) * 1.6)]; }
-      o.bx = p[0]; o.bz = p[1]; const d = res[i.id]; o.x = p[0] + (d ? d[0] * e : 0); o.z = p[1] + (d ? d[1] * e : 0);
+      o.bx = p[0]; o.bz = p[1]; const d = res[i.id]; { const m = bend[i.id], u = dur ? Math.min(1, tt / dur) : 1, f = k => m ? her(u, 0, 0) * d[k] + m[0][k] * (u - 1) * (u - 1) * u + m[1][k] * u * u * (u - 1) : d[k] * e; o.x = p[0] + (d ? f(0) : 0); o.z = p[1] + (d ? f(1) : 0); }
       if (d && i.t === 'p' && !o.act && e > .02 && e < .98 && Math.hypot(...d) > .5) { o.act = 'run'; o.ph = Math.hypot(...d) * e * 1.45; o.r = Math.atan2(d[1], d[0]); }
       if (b) for (const k of ['w', 'h', 's', 'o']) if (typeof i[k] === 'number' && typeof b[k] === 'number' && (i.t !== 'p' || k === 's')) o[k] = i[k] + (b[k] - i[k]) * e; if (b && i.t !== 'p' && !segs[i.id] && i.r != null && b.r != null && i.r !== b.r) o.r = turn(i.r, b.r, e);
       out[i.id] = o;
     }
-    const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + .12) / .25)), done: (u => q.q ? along(q.q, pace(u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
+    const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + .12) / .25)), done: (u => q.q ? along(q.q, pc(q.q, u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
     const links = [...A.links.map(k => ({ ...k, prog: B && !B.links.some(q => q.id === k.id) ? 1 - Math.min(1, tt / dur * 3) : 1 })), ...(B ? B.links.filter(k => !A.links.some(q => q.id === k.id)).map(k => ({ ...k, prog: Math.max(0, tt / dur * 1.5 - .5) })) : [])];
     return { items: A.items.map(i => out[i.id]), lines, links, net, time: tt };
   }
-  return { dur, state, idle, marks, ev, own, moves: t > 0 || ns > 0, end: pos, endR };
+  return { dur, state, idle, marks, ev, own, moves: t > 0 || ns > 0, end: pos, endR, edge, bend };
 }
 
 /* ---- çizim ---- */
@@ -551,5 +570,5 @@ function render(s, st, ui) {
   rows.forEach((hd, n) => { const z = Math.max(11, Math.min(W, H) * .034), col = { açık: '#4dff9a', riskli: '#ffd93b', kapalı: '#ff9c93' }; ctx.font = `700 ${z}px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const g = z * .9, w = hd.reduce((a, t) => a + ctx.measureText(t).width + g, g), y = 4 + n * z * 2.05; let X = (W - w) / 2; ctx.fillStyle = '#10261cd9'; ctx.beginPath(); ctx.roundRect(X, y, w, z * 1.8, z * .9); ctx.fill(); X += g; for (const t of hd) { ctx.fillStyle = col[t.split(' ')[1]] || '#fff'; ctx.fillText(t, X, y + z * .95); X += ctx.measureText(t).width + g; } }); ui?.(ctx);
 }
 pops.set = () => pops; // oyuncu ve malzeme yerleşirken animasyon yok
-window.Scene3 = { mind, roam, keepAt, DST, SPEED, sm, sky, turf, tuck, gap, reach, atFoot, discY, domS, near, USE, route, pops, inBox, init, resize, render, compile, cam, px, unit, floor, path, plen, at, cut, outline, height, FIELDS, GRASS, KIND, bounds, colorOf, vestOf, kitOf, kit2, dark, FONT, gl: () => R.domElement, over: () => cv, size: () => [W, H] };
+window.Scene3 = { flow, mind, roam, keepAt, DST, SPEED, sm, sky, turf, tuck, gap, reach, atFoot, discY, domS, near, USE, route, pops, inBox, init, resize, render, compile, cam, px, unit, floor, path, plen, at, cut, outline, height, FIELDS, GRASS, KIND, bounds, colorOf, vestOf, kitOf, kit2, dark, FONT, gl: () => R.domElement, over: () => cv, size: () => [W, H] };
 })();

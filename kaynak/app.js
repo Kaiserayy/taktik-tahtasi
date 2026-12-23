@@ -102,8 +102,8 @@ function boot() {
 function ask(t, opts) { const d = $('dlg'), [p, b] = d.firstElementChild.children; p.textContent = t; b.textContent = ''; opts.forEach(([l, f, c]) => { const x = document.createElement('button'); x.textContent = l; x.className = c || ''; x.onclick = () => { d.hidden = true; f?.(); }; b.append(x); }); d.hidden = false; b.firstElementChild.focus(); }
 
 /* ---------- oynatma ---------- */
-const GAP = .08, tempo = () => pr.style === 'figur' ? 1.2 : 1.4; // sahneler seri aksın
-function timeline() { tl = []; let t = 0; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field); if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); tl.push({ i, c, t, d }); t += d + GAP; } }); return tl.total = Math.max(0, t - GAP); }
+const GAP = 0, tempo = () => pr.style === 'figur' ? 1.45 : 1.9; // sahneler seri aksın
+function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); tl.push({ i, c, t, d }); t += d + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
 function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; if (pr.trail) o.trails = trails(t); return o; }
 function trails(t) { const o = {}; for (const s of tl) { if (s.t > t) break; const n = 14, m = Math.min(1, (t - s.t) / s.d); for (let j = 0; j <= n * m + .001; j++) s.c.state(j / n * s.c.dur).items.forEach(i => { if (i.t === 'p' || i.t === 'ball') (o[i.id] ||= { P: [], c: i.t === 'ball' ? '#ffe94a' : S.colorOf(i, pr) }).P.push([i.x, i.z]); }); } return Object.values(o).filter(q => q.P.length > 1 && S.plen(q.P) > .5); }
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>', STOP = '<svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>', KALEM = '<svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg>';
@@ -132,7 +132,7 @@ const atkOf = () => pr.react !== false && (pr.atk ?? ['a', 'b'].every(t => F().i
 const TILT = innerWidth < 820 && innerHeight > innerWidth ? (innerHeight / innerWidth > 2 ? 10 : 18) : 32; S.cam.tilt = TILT;
 const draw = () => (S.cam.half = '', S.cam.hold = !!act, S.cam.sel = sel?.k === 'line' ? sel.id : null, chase(view), S.render(deco(current()), playing === 'demo' && S.USE[F().items.find(i => i.id === stop.keep?.id)?.k] ? { ...pr, style: 'figur' } : pr, handles));
 
-const ghost = () => ({ ...(place.t === 'p' ? { ...place, n: place.n || nextN(place.tm), gk: place.n === 1 && place.tm !== 'c' } : place), id: 'ghost', x: hover[0], z: hover[1] });
+const ghost = () => ({ ...(place.t === 'p' ? { ...place, n: place.n || nextN(place.tm), gk: place.n === 1 && place.tm !== 'c' } : place), ...(place.t === 'p' ? { s: size() } : {}), id: 'ghost', x: hover[0], z: hover[1] });
 /* ---------- tutamaçlar ---------- */
 const selItem = () => sel?.k === 'item' && F().items.find(i => i.id === sel.id), selLine = () => sel?.k === 'line' && F().lines.find(l => l.id === sel.id), selLink = () => sel?.k === 'link' && F().links.find(l => l.id === sel.id);
 const extent = i => i.t === 'g' ? Gear.ext(i.k) : { x: 1.5, z: 1.5, cx: 0, cz: 0, y: pr.style === 'figur' ? 1.4 : .9 };
@@ -293,7 +293,7 @@ function up(e) {
   if (a?.t === 'group') { if (a.mv) save(); else { sel = a.h; ui(); mark(); } return; }
   if (e.type === 'pointercancel') { a?.undo?.(); draft = null; mark(); return; } if (!a) return;
   if (a.t === 'tap' && !a.mv) {
-    const [x, z] = lim(a.g); if (place.t === 'p') { const n = place.n || nextN(place.tm); if (place.n && F().items.some(i => i.t === 'p' && i.tm === place.tm && i.n === n)) place.n = null; const m = place.n || nextN(place.tm); const np = put({ t: 'p', tm: place.tm, n: m, ...(place.s ? { s: place.s } : {}), gk: m === 1 && place.tm !== 'c', x, z }); S.pops.set(np.id, performance.now()); place.n = null; }
+    const [x, z] = lim(a.g); if (place.t === 'p') { const n = place.n || nextN(place.tm); if (place.n && F().items.some(i => i.t === 'p' && i.tm === place.tm && i.n === n)) place.n = null; const m = place.n || nextN(place.tm); flat2(); const np = put({ t: 'p', tm: place.tm, n: m, s: size(), gk: m === 1 && place.tm !== 'c', x, z }); S.pops.set(np.id, performance.now()); place.n = null; }
     else { const o = { ...clone(place), x, z }; if (o.k === 'numcap') o.n = F().items.filter(i => i.k === 'numcap').length + 1; const i = put(o); S.pops.set(i.id, performance.now()); if (o.t === 'text' || o.t === 'zone') { place = null; sel = { k: 'item', id: i.id }; } } save(); return;
   }
   if (a.t === 'draw' && a.go) return goUp(a);
@@ -412,7 +412,7 @@ const PANEL = {
     <div class="row">${(t.pt || 'duz') !== 'duz' ? `<label>İkinci renk <input type="color" data-kit2 value="${S.kit2(t)}"></label>` : ''}${team === 'c' ? '' : `<label>Kaleci <input type="color" id="kitg" data-kitg value="${t.g}"></label>`}</div>
     <h3>Takım yeleği</h3>${bibs(t.v, 'tv')}
     ${P.length ? `<h3>Takımı kaydır</h3><div class="row">${[['ileri', 'İleri çık'], ['geri', 'Geri çekil'], ['sol', 'Sola'], ['sag', 'Sağa'], ['dar', 'Daralt'], ['gen', 'Genişlet'], ['ayna', 'Aynala'], ['taraf', 'Saha değiştir']].map(q => `<button data-a="shift" data-v="${q[0]}">${q[1]}</button>`).join('')}</div>` : ''}
-    <h3>Görünüş</h3>${opt('style', [['top', 'Yuvarlak'], ['figur', 'Figür']], pr.style)}${ck('nums', 'Numaraları göster', pr.nums)}${ck('names', 'İsimleri göster', pr.names)}<label class="sl"><span>Boyut</span><input type="range" id="psz" data-psz min=".6" max="2" step=".05" value="${F().items.find(i => i.t === 'p')?.s || 1}"></label>
+    <h3>Görünüş</h3>${opt('style', [['top', 'Yuvarlak'], ['figur', 'Figür']], pr.style)}${ck('nums', 'Numaraları göster', pr.nums)}${ck('names', 'İsimleri göster', pr.names)}<label class="sl"><span>Boyut</span><input type="range" id="psz" data-psz min=".6" max="2" step=".05" value="${size()}"></label>
     <label class="f"><span>Takım adı</span><input type="text" id="tname" data-tname maxlength="24" value="${esc(t.n)}"></label><div class="row"><button data-a="ksave">Kadroyu kaydet</button><button data-a="kload">Kadroyu yükle</button></div>`;
   },
   malzeme: () => `<p>Oyuncu malzemeyi kullanır: koşu okunu üstünden geçir veya oyuncuyu yanına koy, sonra Oynat.</p>${opt('style', [['top', 'Yuvarlak oyuncu'], ['figur', 'Hareketli figür']], pr.style)}<div class="cards">${card('ball', '', 'Top', '<i data-thumb="ball"></i>', place?.t === 'ball')}${Object.entries(Gear.list).map(([k, g]) => card('gear', k, g[0], `<i data-thumb="${k}"></i>`, place?.k === k)).join('')}</div>`,
@@ -442,12 +442,15 @@ function slots(tm, f, type) {
 const calm = { matches: true }; // yerleşme animasyonu yok, yalnız oynatmada hareket var
 let glide = null, gone = null;
 const from = () => { if (!calm.matches) glide = { t: performance.now(), m: new Map(F().items.map(i => [i.id, [i.x, i.z]])) }; }, on = tm => F().items.filter(i => i.t === 'p' && i.tm === tm), pop = (id, j = 0) => calm.matches || S.pops.set(id, performance.now() + j * 38);
-const size = () => F().items.find(i => i.t === 'p')?.s || (S.FIELDS[pr.field.type].l > 60 ? pr.style === 'figur' ? 1.75 : 1.3 : pr.style === 'figur' ? 1.25 : 1);
-function addP(tm, n, x, z, j) { const s = size(); pop(put({ t: 'p', tm, n, gk: n === 1 && tm !== 'c', x, z, ...(s ? { s } : {}) }).id, j); }
+// Yeni oyuncu hep 2D ve ortalamanın biraz altında boyda gelir; Boyut ayarı elle değiştirildiyse o geçerli
+const size0 = () => +(1.1 * S.FIELDS[pr.field.type].w / 68).toFixed(2), size = () => { const s = F().items.find(i => i.t === 'p')?.s; return s && (pr.psz || s >= .8 && s <= 1.3) ? s : size0(); };
+function flat2() { const P = pr.frames.flatMap(f => f.items.filter(i => i.t === 'p')); if (!P.length) pr.psz = false; if (pr.style !== 'figur') return; pr.style = 'top'; if (!pr.psz) P.forEach(i => { i.s = size0(); }); }
+function addP(tm, n, x, z, j) { flat2(); const s = size(); pop(put({ t: 'p', tm, n, gk: n === 1 && tm !== 'c', x, z, ...(s ? { s } : {}) }).id, j); }
 // Takımı yerine dizer. Kaldırılmış takım, bıraktığı yerlerle geri gelir.
 function show(tm, j = 0) {
+  flat2();
   const b = pr.bench?.[tm]; if (b && b.length === pr.frames.length && b[0].type === pr.field.type) { const ids = b[0].items.map(i => i.id); pr.frames.forEach((f, k) => { f.items.push(...clone(b[k].items)); f.links.push(...clone(b[k].links).filter(q => q.ids.every(i => f.items.some(p => p.id === i)))); }); ids.forEach((i, k) => pop(i, j + k)); }
-  else slots(tm, formOf(tm), pr.field.type).forEach(([n, x, z], k) => addP(tm, n, x, z, j + k)); if (pr.bench) pr.bench[tm] = null;
+  else slots(tm, formOf(tm), pr.field.type).forEach(([n, x, z], k) => addP(tm, n, x, z, j + k)); if (pr.bench) pr.bench[tm] = null; if (!pr.psz) pr.frames.forEach(f => f.items.forEach(i => { if (i.t === 'p' && i.s > 1.35) i.s = size0(); }));
 }
 function hide(tm) {
   const D = new Set(on(tm).map(i => i.id)); if (!D.size) return; if (!calm.matches) gone = { t: performance.now(), L: [...(gone?.L || []), ...clone(on(tm))] };
@@ -506,7 +509,7 @@ const ACT = {
 const setK = (k, v) => { if (k === 'dst') { pr.react = v !== 'yok'; if (v !== 'yok') pr.dst = v; return; } const s = k.split('.'); if (s[1]) pr[s[0]][s[1]] = v; else pr[k] = v; };
 $('pbody').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.a) ACT[d.a](d.v); else if (d.set) { setK(d.set, d.v); if (d.set === 'field.type') { Object.assign(S.cam, { zoom: 1, px: 0, pz: 0 }); refit(); } save(); panel(); } else if (d.kit) { pr.teams[team].c = d.kit; save(); panel(); } else if (d.pt) { pr.teams[team].pt = d.pt; save(); panel(); } else if ('tv' in d) teamVest(d.tv); else if ('pv' in d) { setVest(d.pv); panel(); } else if ('pc' in d) { setCol(d.pc); save(); panel(); } });
 $('pbody').addEventListener('input', e => {
-  const t = e.target, d = t.dataset; if ('psz' in d) pr.frames.forEach(f => f.items.forEach(i => { if (i.t === 'p' || i.t === 'ball') i.s = +t.value; })); else if (d.cam) { S.cam[d.cam] = +t.value; mark(); return; } if ('kit' in d) pr.teams[team].c = t.value; else if ('kitg' in d) pr.teams[team].g = t.value; else if ('kit2' in d) pr.teams[team].c2 = t.value; else if ('pcc' in d) setCol(t.value); else if ('pvc' in d) setVest(t.value, true); else if ('tvc' in d) teamVest(t.value, true); else if ('tname' in d) pr.teams[team].n = t.value; else if (d.ros) { const r = (pr.roster[team][d.ros] ||= {}); r[d.k] = t.value; if (d.k === 'name' && t.value) pr.names = true; const b = document.querySelector(`.tk[data-v="${d.ros}"]`); if (b) { b.children[0].textContent = r.no || d.ros; if (r.name) b.children[1].textContent = r.name; } } else if (d.m) pr.meta[d.m] = t.value; else if ('dm' in d) { F().dm = +t.value; $('dmv').textContent = t.value.replace('.', ',') + 'x'; }
+  const t = e.target, d = t.dataset; if ('psz' in d) pr.psz = true, pr.frames.forEach(f => f.items.forEach(i => { if (i.t === 'p' || i.t === 'ball') i.s = +t.value; })); else if (d.cam) { S.cam[d.cam] = +t.value; mark(); return; } if ('kit' in d) pr.teams[team].c = t.value; else if ('kitg' in d) pr.teams[team].g = t.value; else if ('kit2' in d) pr.teams[team].c2 = t.value; else if ('pcc' in d) setCol(t.value); else if ('pvc' in d) setVest(t.value, true); else if ('tvc' in d) teamVest(t.value, true); else if ('tname' in d) pr.teams[team].n = t.value; else if (d.ros) { const r = (pr.roster[team][d.ros] ||= {}); r[d.k] = t.value; if (d.k === 'name' && t.value) pr.names = true; const b = document.querySelector(`.tk[data-v="${d.ros}"]`); if (b) { b.children[0].textContent = r.no || d.ros; if (r.name) b.children[1].textContent = r.name; } } else if (d.m) pr.meta[d.m] = t.value; else if ('dm' in d) { F().dm = +t.value; $('dmv').textContent = t.value.replace('.', ',') + 'x'; }
   else if ('pn' in d) { store.set('tt2-idx', idx().map(p => p.id === pid ? { ...p, name: t.value || 'Adsız' } : p)); $('pname').textContent = pname(); } else return; persist(); mark();
 });
 $('pbody').addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.ck) { if (d.ck === 'free') free = t.checked; else { setK(d.ck, t.checked); save(); } } else if (d.day) store.set('tt2-plan', { ...store.get('tt2-plan'), [d.day]: t.value }); else if ('pn' in d) panel(); else if (d.m || d.ros || 'tname' in d || 'dm' in d || 'kit' in d || 'kitg' in d || 'psz' in d) save(); else if (['kit2', 'pcc', 'pvc', 'tvc'].some(k => k in d)) { save(); panel(); } });
@@ -621,7 +624,7 @@ let sn = null, qz = null, lv = null, an = null; const mode = v => { document.bod
 const steps = () => [...tl.map(q => q.t), tl.total]; // her sahnenin başında durur
 const snF = () => sn.to == null ? tl[sn.i]?.i ?? pr.frames.length - 1 : view?.frame || 0;
 function snDur() { if (sn?.to == null) return; sn.off = !sn.off; sn.last = performance.now(); bar(); mark(); }
-function startSunum() { stop(); if (qz || lv || an) leave(); timeline(); if (!tl.length) return ask('Anlatım için ikinci bir sahne ekle, ok çiz veya Antrenman bölümünden hazır bir çalışma aç.', [['Tamam']]); tab = null; panel(); sn = { P: steps(), i: 0, T: 0, to: null, last: 0 }; view = stateT(0); mode(true); bar(); mark(); }
+function startSunum() { stop(); if (qz || lv || an) leave(); timeline(true); if (!tl.length) return ask('Anlatım için ikinci bir sahne ekle, ok çiz veya Antrenman bölümünden hazır bir çalışma aç.', [['Tamam']]); tab = null; panel(); sn = { P: steps(), i: 0, T: 0, to: null, last: 0 }; view = stateT(0); mode(true); bar(); mark(); }
 function snGo(d) { if (!sn) return; sn.off = false; const n = sn.P.length - 1; if (d > 0) { if (sn.to != null) { sn.T = sn.to; sn.to = null; view = stateT(sn.T); } else if (sn.i >= n) { sn.i = 0; sn.T = 0; view = stateT(0); } else { sn.i++; sn.to = sn.P[sn.i]; sn.last = performance.now(); } } else { sn.to = null; sn.i = Math.max(0, sn.i - 1); sn.T = sn.P[sn.i]; view = stateT(sn.T); } bar(); mark(); }
 function leave() { const k = (qz || lv || an)?.keep; sn = qz = lv = an = null; ink = []; over.style.cursor = ''; view = null; S.cam.follow = null; if (k) { pr = k.pr; cur = k.cur; readOnly = k.ro; hist = k.hist; redo = k.redo; } mode(false); ui(); panel(); mark(); }
 function bar() {
@@ -801,7 +804,7 @@ Object.assign(ACT, {
 });
 
 /* ---------- sahne notu ---------- */
-function cap() { const f = pr.frames[view?.frame ?? cur], n = !sn && !qz && !lv && !an && f?.note, el = $('cap'), was = document.body.classList.contains('cap'); el.hidden = !n; if (n) el.innerHTML = `${pr.frames.length > 1 ? `<b>${(view?.frame ?? cur) + 1}/${pr.frames.length}</b>` : ''}<span>${esc(f.note)}</span>`; if (was !== !!n) { document.body.classList.toggle('cap', !!n); fit(); } }
+function cap() { const f = pr.frames[view?.frame ?? cur], n = !sn && !qz && !lv && !an && (f?.note || playing === true && pr.frames.some(q => q.note)), el = $('cap'), was = document.body.classList.contains('cap'); el.hidden = !n; if (n) el.innerHTML = `${pr.frames.length > 1 ? `<b>${(view?.frame ?? cur) + 1}/${pr.frames.length}</b>` : ''}<span>${esc(f.note || '')}</span>`; if (was !== !!n) { document.body.classList.toggle('cap', !!n); fit(); } }
 
 /* ---------- başlangıç ---------- */
 try {
