@@ -49,7 +49,7 @@ function start(items, type, o = {}) {
       const gk = E.find(i => i.gk); if (gk && D(loc(gk), loc(h)) < 1.7) { flush(); G.hold = gk.id; act(gk, 'spread', .7); return end('kurtaris', 'Kaleci ayağından aldı', 'Biraz daha erken vur ya da yana kaç.'); }
     }
     const aim = F && F.t > .2 ? F.e : [bi.x, bi.z]; c0 = [c0[0] + (aim[0] - c0[0]) * .25, c0[1] + (aim[1] - c0[1]) * .25]; const c = c0, dfs = E.filter(i => !i.gk), shot = F?.k === 'shot', left = F ? F.d - F.t : 0;
-    const Q = M.step('b', c, loc, dfs, () => false, 9), W = R('a', c, G.hold, loc, A.filter(i => !i.gk && i.id !== G.hold && !(F && i.id === F.to)), G.t, () => 70, Math.min(22, 4 + G.t * 1.3)), cut = {};
+    const Q = M.step('b', c, loc, dfs, () => false, 9 + G.t), W = R('a', c, G.hold, loc, A.filter(i => !i.gk && i.id !== G.hold && !(F && i.id === F.to)), G.t, () => 70, Math.min(22, 4 + G.t * 1.3)), cut = {};
     if (F && !shot && F.t > .15) for (const i of E) { // araya girme: topun yolunda ilk yetişebildiği nokta
       if (i.gk && D(F.e, goal) > 15) continue; for (let s = F.t; s <= F.d - .04; s += .06) { const u = Math.min(1, s / F.d); if (F.air && (u < .93 || (!i.gk && me(F.to) && D(loc(i), F.e) + 1.3 > D(loc(me(F.to)), F.e)))) continue; const q = [F.a[0] + (F.e[0] - F.a[0]) * u, F.a[1] + (F.e[1] - F.a[1]) * u]; if ((D(loc(i), q) - .9) / (i.gk ? 7 : 6.3) < s - F.t) { if (!i.gk || D(q, goal) < 9) cut[i.id] = q; break; } } }
     for (const i of dfs) { const t = cut[i.id] || Q.tg[i.id] || loc(i); if (shot) { move(i, i.x, i.z, 2, B); continue; } const near = D(loc(i), B), jock = !cut[i.id] && i.id === M.prs && near < sep + 2.6; move(i, t[0], t[1], cut[i.id] ? 7.4 : jock ? 5.4 : Math.min(8.8, Q.sp[i.id] * .84), B); }

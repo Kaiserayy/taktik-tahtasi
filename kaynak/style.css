@@ -151,3 +151,5 @@ body.full #stage>canvas{top:0;height:100%}body.full #cap{bottom:0;border-radius:
  .ph,body.split .ph{position:relative;flex:none;height:58px;padding:12px 6px 0 14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.ph h2{font-size:18px}.ph .ic{min-height:40px;height:40px}
  .ph::before{content:"";position:absolute;top:7px;left:50%;width:46px;height:5px;margin-left:-23px;border-radius:3px;background:#ffffff80}#pbody{flex:0 1 auto;min-height:0}
 }
+#chips>button[data-go].on{background:var(--ac);color:var(--onac)}
+@media(max-width:819px) and (min-height:521px),(max-width:819px) and (orientation:portrait){#hint.alt{top:auto;bottom:8px}body.cap #hint.alt{bottom:50px}}
