@@ -103,14 +103,18 @@ function ask(t, opts) { const d = $('dlg'), [p, b] = d.firstElementChild.childre
 
 /* ---------- oynatma ---------- */
 const GAP = 0, tempo = () => pr.style === 'figur' ? 1.11 : 1.295; // sahneler seri aksın
-function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); tl.push({ i, c, t, d }); t += d + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
+// Sahneye yeni çizilen bağlantı, alan ya da yazı okunacak kadar ekranda kalır: oyuncular bekler, sonra yürür
+const fresh = i => { const O = pr.frames[i - 1], f = pr.frames[i], n = (a, b) => a.some(q => !b.some(z => z.id === q.id)), z = F => F.items.filter(q => q.t === 'zone' || q.t === 'text'); return !!O && (n(f.links, O.links) || n(z(f), z(O))); };
+const hold = (i, d, f) => fresh(i) ? Math.max(0, (f.lines.some(l => MOVES.includes(l.k)) ? 1.6 : 3) * (f.dm || 1) - d) : 0;
+function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat && !(pr.frames[i + 1] && fresh(i + 1))) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); const h = flat ? 0 : hold(i, d, f); t += h; tl.push({ i, c, t, d, h }); t += d + GAP; } else if (i && fresh(i)) { const h = flat ? 0 : hold(i, 0, f); t += h; tl.push({ i, c, t, d: .01, h, end: 1 }); t += .01 + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
 // Alan, yazı ve vurgu sahne değişince birden belirmez, yumuşakça açılıp kapanır; anlatımda oklar hep tam çizilidir
 function soft(o, s, t) {
-  const F0 = pr.frames[s.i - 1], F1 = pr.frames[s.i + 1], w = Math.min(.3, s.d / 2), a = sn ? 1 : Math.min(1, (t - s.t) / w), b = Math.min(1, (s.t + s.d - t) / w), sm = S.sm;
+  const F0 = pr.frames[s.i - 1], F1 = pr.frames[s.i + 1], w = Math.min(.3, (s.d + s.h) / 2), a = sn ? 1 : Math.min(1, (t - s.t + s.h) / w), b = Math.min(1, (s.t + s.d - t) / w), sm = S.sm;
   if (a < 1 && F0 || b < 1 && F1) for (const i of o.items) { const z = i.t === 'zone' || i.t === 'text'; if (!z && !i.hl) continue; const has = F => F.items.some(q => q.id === i.id && (z || q.hl === i.hl)); let f = 1; if (a < 1 && F0 && !has(F0)) f = sm(a); if (b < 1 && F1 && !has(F1)) f = Math.min(f, sm(b)); if (f < 1) i.fa = f; }
+  if (a < 1 && F0 || b < 1 && F1) for (const k of o.links) { const has = F => F.links.some(q => q.id === k.id); if (a < 1 && F0 && !has(F0)) k.prog = sm(a); if (b < 1 && F1 && !has(F1)) k.prog = Math.min(k.prog, sm(b)); }
   if (sn) for (const l of o.lines) if (l.prog != null) l.prog = 1;
 }
-function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; soft(o, s, t); if (pr.trail) o.trails = trails(t); return o; }
+function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t - q.h) s = q; const k = Math.max(0, Math.min(1, (t - s.t) / s.d)), o = s.c.state(k * s.c.dur); o.frame = t >= tl.total - .001 && pr.frames[s.i + 1] ? s.i + 1 : s.i; if (t < s.t) o.hT = t; o.T = t; soft(o, s, t); if (pr.trail) o.trails = trails(t); return o; }
 function trails(t) { const o = {}; for (const s of tl) { if (s.t > t) break; const n = 14, m = Math.min(1, (t - s.t) / s.d); for (let j = 0; j <= n * m + .001; j++) s.c.state(j / n * s.c.dur).items.forEach(i => { if (i.t === 'p' || i.t === 'ball') (o[i.id] ||= { P: [], c: i.t === 'ball' ? '#ffe94a' : S.colorOf(i, pr) }).P.push([i.x, i.z]); }); } return Object.values(o).filter(q => q.P.length > 1 && S.plen(q.P) > .5); }
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></svg>', STOP = '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 6h2.500v12H7zM14.500 6H17v12h-2.500z"/></svg>', KALEM = '<svg viewBox="0 0 24 24"><path d="m4 20 1-4.800L15.700 4.500l3.800 3.800L8.800 19zM13 7.200l3.800 3.800"/></svg>';
 // Duraklat: görüntü olduğu yerde kalır, Oynat kaldığı yerden sürer
@@ -344,7 +348,7 @@ function demo(kind) {
   else if (U.hop || U.src) { const a = at(U.hop ? -11 : 3.4, U.hop ? 0 : 1), b = at(U.hop ? 11 : 14, U.hop ? 0 : 5); P(a); P(b); if (U.hop) { const q = at(-9, 0); f.items.push({ id: 'db', t: 'ball', x: q[0], z: q[1] }); } L('pass', a, b, { air: !!U.hop }); }
   else if (U.tow) { const a = at(U.tow * s, 0), b = at(U.tow * s + 16, 0); P(a); L('run', a, b); } else if (U.wall || U.goal || U.net) { const a = at(U.net ? 0 : -3, 13 * (U.goal || U.wall ? 1 : 1)), b = at(0, U.net ? -10 : .2); P(a); if (U.net) P(b); f.items.push({ id: 'db', t: 'ball', x: a[0] + (b[0] - a[0]) * .17, z: a[1] + (b[1] - a[1]) * .17 }); L(U.goal ? 'shot' : 'pass', a, b); }
   else { const lad = i.k === 'ladder', d = (lad ? Gear.ext('ladder').x * s : 0) + 8, a = at(...(lad || i.k === 'mat' || i.k === 'gate' ? [-d, 0] : [0, d])), b = at(...(lad || i.k === 'mat' || i.k === 'gate' ? [d, 0] : [0, -d])); P(a); L('run', a, b); }
-  const c = S.compile(f, null, pr.field); if (!c.moves) return; tl = [{ i: cur, c, t: 0, d: c.dur }]; tl.total = c.dur; stop.keep = sel; stop.cam = { ...S.cam }; S.cam.zoom = Math.max(S.cam.zoom, S.FIELDS[pr.field.type].l > 60 ? 3 : 2.3); view = null; draw(); { const [w, h] = S.size(), g = S.floor(w / 2, h / 2), e = U.tow ? 8 * 1 : 0; S.cam.px += i.x + Math.cos(r) * e - g[0]; S.cam.pz += i.z + Math.sin(r) * e - g[1]; } playing = 'demo'; T0 = 0; loop.last = performance.now(); loop.f = -1; ui();
+  const c = S.compile(f, null, pr.field); if (!c.moves) return; tl = [{ i: cur, c, t: 0, d: c.dur, h: 0 }]; tl.total = c.dur; stop.keep = sel; stop.cam = { ...S.cam }; S.cam.zoom = Math.max(S.cam.zoom, S.FIELDS[pr.field.type].l > 60 ? 3 : 2.3); view = null; draw(); { const [w, h] = S.size(), g = S.floor(w / 2, h / 2), e = U.tow ? 8 * 1 : 0; S.cam.px += i.x + Math.cos(r) * e - g[0]; S.cam.pz += i.z + Math.sin(r) * e - g[1]; } playing = 'demo'; T0 = 0; loop.last = performance.now(); loop.f = -1; ui();
 }
 /* ---------- arayüz ---------- */
 // Simge takımı: 24 ızgara, 2.2 çizgi, 3-21 arası dolu; antrenörün eşyaları (forma, huni, taktik oku, saha, düdük)
@@ -632,7 +636,7 @@ function planB(v) {
 
 /* ---------- sunum modu ---------- */
 let sn = null, qz = null, lv = null, an = null; const mode = v => { document.body.classList.toggle('sunum', !!v); $('mode').hidden = !v; full(!!v); if (v) { document.documentElement.requestFullscreen?.().catch(() => { }); navigator.wakeLock?.request('screen').then(w => { mode.w = w; }).catch(() => { }); } else { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); mode.w?.release?.().catch(() => { }); mode.w = null; } };
-const steps = () => [...tl.map(q => q.t), tl.total]; // her sahnenin başında durur
+const steps = () => [...tl.map(q => q.t), ...(tl[tl.length - 1].end ? [] : [tl.total])]; // her sahnenin başında durur
 const snF = () => sn.to == null ? tl[sn.i]?.i ?? pr.frames.length - 1 : view?.frame || 0;
 function snDur() { if (sn?.to == null) return; sn.off = !sn.off; sn.last = performance.now(); bar(); mark(); }
 function startSunum() { stop(); if (qz || lv || an) leave(); timeline(true); if (!tl.length) return ask('Anlatım için ikinci bir sahne ekle, ok çiz veya Antrenman bölümünden hazır bir çalışma aç.', [['Tamam']]); tab = null; panel(); sn = { P: steps(), i: 0, T: 0, to: null, last: 0 }; view = stateT(0); mode(true); bar(); mark(); }

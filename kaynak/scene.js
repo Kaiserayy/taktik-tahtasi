@@ -255,7 +255,7 @@ function motionOf(K, i, T) {
   return M;
 }
 // Bağlı sahnelerin ortak izi; içerik değişmedikçe yeniden kurulmaz
-function trackOf(s) { const h = s.mo?.(); if (!h) return null; const c = h[0], g = c.lk ||= { L: [{ c, t: 0, d: c.dur || 1 }] }, e = g.L.find(q => q.c === c); if (!g.K) { const key = g.L.map(q => q.d + JSON.stringify(q.c.src)).join(); g.K = trkLast && trkLast.key === key ? trkLast.K : track(g.L); trkLast = { key, K: g.K }; } g.T = e.t + Math.min(1, h[1] / (c.dur || 1)) * e.d; return g; }
+function trackOf(s) { const h = s.mo?.(); if (!h) return null; const c = h[0], g = c.lk ||= { L: [{ c, t: 0, d: c.dur || 1 }] }, e = g.L.find(q => q.c === c); if (!g.K) { const key = g.L.map(q => q.t + '|' + q.d + JSON.stringify(q.c.src)).join(); g.K = trkLast && trkLast.key === key ? trkLast.K : track(g.L); trkLast = { key, K: g.K }; } g.T = s.hT ?? e.t + Math.min(1, h[1] / (c.dur || 1)) * e.d; return g; }
 
 /* ---- hareket efektleri: tek ağda, köşe saydamlığıyla ---- */
 let FX, fxN = 0; const FXM = 6000, fxC = new Map(), fxCol = c => { let q = fxC.get(c); if (!q) { q = new T3.Color(c); if (fxC.size > 40) fxC.clear(); fxC.set(c, q); } return q; };
@@ -299,7 +299,7 @@ function sync(items, st, time, g) {
     let s = (i.s || 1) * (fig && i.t === 'ball' ? .62 : 1); const pp = pops.get(i.id); if (pp != null) { const u = (performance.now() - pp) / 320; if (u >= 1) pops.delete(i.id); else if (u < 0) s = .001; else s *= 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2; }
     const sc = i.sc || [1, 1, 1]; m.o.scale.set(s * sc[0], s * sc[1], s * sc[2]); m.o.position.set(i.x, i.y || 0, i.z);
     if (i.t === 'ball') { const b = m.o.children[0], o = g?.K.Bl[i.id]; if (o) { const q = Math.max(0, Math.min(g.K.n - 1.001, g.T / g.K.dt)), k = q | 0; b.quaternion.fromArray(o.Q, k * 4).slerp(QT.fromArray(o.Q, k * 4 + 4), q - k); } else if (time != null && m.x != null) { const dx = i.x - m.x, dz = i.z - m.z, d = Math.hypot(dx, dz); if (d > .001 && d < 12) b.quaternion.premultiply(QT.setFromAxisAngle(VT.set(dz / d, 0, -dx / d), d / (.95 * s))); } m.x = i.x; m.z = i.z; }
-    else if (i.t === 'p' && !fig) coin(m, i, M, s, c, v);
+    else if (i.t === 'p' && !fig) coin(m, s);
     else {
       const bl = i.t === 'p' && (M || i.r == null) && items.find(b => b.t === 'ball'), to = bl ? Math.atan2(bl.z - i.z, bl.x - i.x) : 0, r = M ? M.r : bl ? to : i.r ?? (i.t === 'p' ? (i.tm === 'b' ? Math.PI / 2 : -Math.PI / 2) : 0); m.o.rotation.order = 'YXZ'; m.o.rotation.set(i.rx || 0, -r, i.rz || 0);
       if (i.t === 'p') { if (M && bl && !g) M.hd = look(to - r); Gear.pose(m.j ||= Gear.joints(m.o), M); if (fig) { m.na = numA(i, m.o.rotation.y, s, m.na); Gear.num(m.j, st.nums && i.n && !m.na ? st.roster?.[i.tm]?.[i.n]?.no || i.n : '', v || c); } }
@@ -313,19 +313,8 @@ function sync(items, st, time, g) {
 // Figürde numara giysinin üstündedir; yandan veya çok küçük kalınca yerini üst yazıya bırakır (0 baskı, 1 üst yazı)
 const numA = (i, r, k, was) => { if (/situp|roll|dive/.test(i.act)) return 0; const p = CAM.position, dx = p.x - i.x, dy = p.y - (i.y || 0) - 2.4 * k, dz = p.z - i.z, d = Math.hypot(dx, dy, dz), f = Math.abs(Math.cos(r) * dx - Math.sin(r) * dz) / d; const q = Math.min((f - .38) / .16, (unit(i.x, i.z) * k * .62 * Math.sqrt(1 - (dy / d) ** 2) - 6) / 3); return q > (was === 0 ? .3 : .55) ? 0 : 1; };
 const QT = new T.Quaternion(), VT = V(0, 0, 0), VX = V(0, 0, 0), VY = V(0, 0, 0), VZ = V(0, 0, 0), MT = new T.Matrix4(); let rimG;
-// Yuvarlak oyuncu: ivmeye doğru madeni para gibi yatar, hızda yol yönünde hafif uzar, inişte yayılır. Durunca düz disktir.
-function coin(m, i, M, s, c, v) {
-  const o = m.o, d = o.children[0]; o.rotation.set(0, 0, 0); o.scale.setScalar(s); d.matrixAutoUpdate = false; let a = 1, b = 0, e = 1, k = 0, t = 0; QT.copy(CAM.quaternion);
-  if (M) {
-    let lx = M.ax / s, lz = M.az / s, ds = 0; for (let n = 0; n < M.n; n++) { const L = M.L[n]; if (L.k === 'feint') { const q = -(L.i?.lt || 0) * (L.i?.sd || 1) * L.e * 60; lx += Math.sin(M.r) * q; lz -= Math.cos(M.r) * q; } else if (/squat|lift|slam|situp/.test(L.k)) ds += .12 * L.w * L.e; else if (L.k === 'dive') ds -= .06 * L.w * L.e; }
-    { const h = Math.hypot(M.vx, M.vz) || 1, f = 13 * sm((h / s - 3) / 9) / h; lx += M.vx * f; lz += M.vz * f; } const l = Math.hypot(lx, lz); k = .8 * Math.tanh(l / 42); if (k > .004) QT.premultiply(QU.setFromAxisAngle(VT.set(lz / l, 0, -lx / l), k));
-    const u = Math.hypot(M.vx, M.vz) / s, q = .085 * sm((u - 2) / 11), z = 1 + .07 * M.cr - ds; if (q > .001) { VX.set(1, 0, 0).applyQuaternion(QT); VY.set(0, 1, 0).applyQuaternion(QT); const X = VX.x * M.vx + VX.z * M.vz, Y = VY.x * M.vx + VY.z * M.vz, h = X * X + Y * Y || 1; a = 1 - q * .55 + 1.55 * q * X * X / h; e = 1 - q * .55 + 1.55 * q * Y * Y / h; b = 1.55 * q * X * Y / h; } a *= z; b *= z; e *= z;
-  }
-  t = Math.min(1, k / .14); d.material.color.setScalar(1 - .2 * k); VT.set(1, 0, 0).applyQuaternion(QT); VZ.set(0, 1, 0).applyQuaternion(QT); VX.copy(VT).multiplyScalar(a).addScaledVector(VZ, b); VY.copy(VZ).multiplyScalar(e).addScaledVector(VT, b); VZ.set(0, 0, 1).applyQuaternion(QT); d.matrix.makeBasis(VX, VY, VZ).setPosition(0, m.dy = DR * Math.hypot(VX.y, VY.y) + .2 + (t > .04 ? .6 * t * Math.abs(VZ.y) * sm(k * 3) : 0), 0); d.matrixWorldNeedsUpdate = true;
-  let r = m.rim; if (t > .04 && !r) { rimG ||= new T.CylinderGeometry(DR, DR * .96, 1, 48, 1, true).rotateX(Math.PI / 2).translate(0, 0, -.5); r = m.rim = new T.Mesh(rimG, new T.MeshBasicMaterial({ color: new T.Color(v || c).multiplyScalar(.42), side: T.DoubleSide })); r.matrixAutoUpdate = false; o.add(r); } // kalınlık yalnız yatınca görünür
-  if (r) { r.visible = t > .04; if (r.visible) { r.matrix.copy(d.matrix).multiply(MT.makeScale(1, 1, .6 * t)); r.matrixWorldNeedsUpdate = true; } }
-}
-const QU = new T.Quaternion();
+// Yuvarlak oyuncu her zaman düz disktir: yatmaz, uzamaz
+function coin(m, s) { const o = m.o, d = o.children[0]; o.rotation.set(0, 0, 0); o.scale.setScalar(s); d.quaternion.copy(CAM.quaternion); d.position.y = m.dy = discY(); }
 const discY = () => { const d = CAM.getWorldDirection(V(0, 0, 0)); return DR * Math.sqrt(Math.max(0, 1 - d.y * d.y)) + .2; };
 // Çubuklu, yarım gibi desenler yalnız takım formasında; kaleci ve kendi rengi olan oyuncu düz
 const kit2 = t => t.c2 || (dark(t.c) ? '#ffffff' : '#2450d8'), kitOf = (i, st) => { const t = st.teams[i.tm]; return i.c || i.gk || !t.pt || t.pt === 'duz' ? [] : [kit2(t), t.pt]; };
@@ -431,7 +420,7 @@ function flow(tl) {
   const lk = { L: tl }; for (const q of tl) q.c.lk = lk; // hareket izi sahneleri birlikte görür
   const len = v => Math.hypot(...v);
   for (let k = 1; k < tl.length; k++) {
-    const A = tl[k - 1], B = tl[k], ka = A.c.dur / A.d, kb = B.c.dur / B.d; if (B.i !== A.i + 1) continue;
+    const A = tl[k - 1], B = tl[k], ka = A.c.dur / A.d, kb = B.c.dur / B.d; if (B.i !== A.i + 1 || B.h) continue;
     for (const id in B.c.edge) {
       const a = A.c.edge[id]?.b, b = B.c.edge[id].a; if (!a || !b || b.fix) continue; const va = a.v.map(q => q * ka), vb = b.v.map(q => q * kb), la = len(va), lb = len(vb); if (la < .3 || lb < .3) continue;
       const c = (va[0] * vb[0] + va[1] * vb[1]) / la / lb; let V;
@@ -614,7 +603,7 @@ function compile(A, B, fld, op) {
       for (const k of kicks[i.id] || []) { // hazırlık, temas, devam hareketi
         const [pre, post] = WIN(fig, k.k), q = tt - k.t, w = q < 0 ? .5 + q / pre * .5 : .5 + q / post * .5; if (w <= 0 || w >= 1 || (go && q < -.12)) continue; o.r = k.a;
         if (k.thr) { o.act = 'slam'; o.w = w < .35 ? w / .35 : 1 - (w - .35) / .65; continue; } o.act = k.k; o.w = w; if (k.k === 'catch') continue; if (k.k === 'head') { o.y = (o.y || 0) + Math.sin(Math.PI * Math.min(1, w * 1.02)) * 1.15 * ps; continue; }
-        const m = !fig ? .3 : k.k === 'pass' ? .3 : k.k === 'cross' ? .75 : .9, g = (w < .5 ? -Math.sin(Math.PI * w * 2) * m : Math.sin(Math.PI * (w - .5) * 2) * m * .55) * ps; if (!go) p = [p[0] + Math.cos(k.a) * g, p[1] + Math.sin(k.a) * g];
+        const m = !fig ? 0 : k.k === 'pass' ? .3 : k.k === 'cross' ? .75 : .9, g = (w < .5 ? -Math.sin(Math.PI * w * 2) * m : Math.sin(Math.PI * (w - .5) * 2) * m * .55) * ps; if (!go) p = [p[0] + Math.cos(k.a) * g, p[1] + Math.sin(k.a) * g];
       }
       if (i.gk && !o.act && dur && tt < dur && bl.length) { const b = bl.reduce((m, q) => pos0[q.id] ? Math.min(m, Math.hypot(pos0[q.id][0] - i.x, pos0[q.id][1] - i.z)) : m, 99); if (b < 38) { o.act = 'ready'; o.ph = tt * 5; } }
       const g = stat[i.id]; // istasyon
@@ -638,7 +627,7 @@ function compile(A, B, fld, op) {
       out[i.id] = o;
     }
     if (lite) return { items: A.items.map(i => out[i.id]) }; const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + Math.min(.12, q.t0)) / .25)), done: (u => q.q ? along(q.q, pc(q.q, u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
-    const links = [...A.links.map(k => ({ ...k, prog: B && !B.links.some(q => q.id === k.id) ? 1 - Math.min(1, tt / dur * 3) : 1 })), ...(B ? B.links.filter(k => !A.links.some(q => q.id === k.id)).map(k => ({ ...k, prog: Math.max(0, tt / dur * 1.5 - .5) })) : [])];
+    const links = A.links.map(k => ({ ...k, prog: 1 }));
     return { items: A.items.map(i => out[i.id]), lines, links, net, hit: hits.map(q => q && tt > q.t ? [q.x, q.y, tt - q.t] : null), time: tt, mo: () => [api, tt] };
   }
   const hits = [0, 1].map(z => fx.find(q => q.field === z)), api = { dur, state, A, src: [B0, O, fld?.type], fig, kicks, recv, idle, marks, ev, own, moves: t > 0 || ns > 0, end: pos, endR, edge, bend }; return api;
