@@ -501,7 +501,7 @@ haz('hat','Üçlü savunma, beşli hat','Hücum','Top bizdeyken 3-2-5 dururuz: �
     c.p.field.type = type; c.p.style = style;
     c.runs = (n, l) => l.forEach(([o, x, z, cp]) => c.L('run', n, [o, [x, z]], cp ? { cp } : undefined)); // toplu koşu
     c.near = (o, dx, dz) => { const e = c.at(o); return c.B(e[0] + dx, e[1] + dz); }; // oyuncunun yanına yeni top
-    fn(c); const dm = type === 'tam' ? 1.2 : 1.75; c.p.frames.forEach(f => { f.dm = dm; }); } }); // duran top hızlı gelişir, izlenebilsin diye yavaşlat
+    fn(c); const dm = type === 'tam' ? 1.2 : 1.75; c.p.frames.forEach(f => { f.dm = dm; f.da = 1; }); } }); // duran top hızlı gelişir, izlenebilsin diye yavaşlat
 
   add('dur_on_direk', 'Ön direk aşırtma korner', 13,
     '7 ön direğe sert ve bel üstü orta açar, 9 başıyla arkaya aşırtır, 4 arka direkte tamamlar. İki kanattan 6 tekrar yapın. Koçluk noktası: 9, topa vurulurken koşuya başlar; 4 bir an bekler.',
