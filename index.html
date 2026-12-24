@@ -1996,7 +1996,7 @@ function boot() {
 function ask(t, opts) { const d = $('dlg'), [p, b] = d.firstElementChild.children; p.textContent = t; b.textContent = ''; opts.forEach(([l, f, c]) => { const x = document.createElement('button'); x.textContent = l; x.className = c || ''; x.onclick = () => { d.hidden = true; f?.(); }; b.append(x); }); d.hidden = false; b.firstElementChild.focus(); }
 
 /* ---------- oynatma ---------- */
-const GAP = 0, tempo = () => pr.style === 'figur' ? 1.2 : 1.4; // sahneler seri aksın
+const GAP = 0, tempo = () => pr.style === 'figur' ? 1.11 : 1.295; // sahneler seri aksın
 function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); tl.push({ i, c, t, d }); t += d + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
 function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; if (pr.trail) o.trails = trails(t); return o; }
 function trails(t) { const o = {}; for (const s of tl) { if (s.t > t) break; const n = 14, m = Math.min(1, (t - s.t) / s.d); for (let j = 0; j <= n * m + .001; j++) s.c.state(j / n * s.c.dur).items.forEach(i => { if (i.t === 'p' || i.t === 'ball') (o[i.id] ||= { P: [], c: i.t === 'ball' ? '#ffe94a' : S.colorOf(i, pr) }).P.push([i.x, i.z]); }); } return Object.values(o).filter(q => q.P.length > 1 && S.plen(q.P) > .5); }
