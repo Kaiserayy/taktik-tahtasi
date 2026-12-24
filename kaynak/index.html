@@ -12,9 +12,9 @@
 <header>
   <button id="bMenu" class="name" data-tab="proje"><b id="pname">Taktik Tahtası</b><small>Projeler</small></button>
   <span class="grow"></span>
-  <button id="bUndo" class="ic" aria-label="Geri al"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button id="bRedo" class="ic" aria-label="Yinele"><svg viewBox="0 0 24 24"><path d="m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
-  <button id="bFull" class="ic" aria-label="Sadece saha"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+  <button id="bUndo" class="ic" aria-label="Geri al"><svg viewBox="0 0 24 24"><path d="M8.500 5 4 9.500 8.500 14M4 9.500h10.500a5 5 0 0 1 0 10H9"/></svg></button>
+  <button id="bRedo" class="ic" aria-label="Yinele"><svg viewBox="0 0 24 24"><path d="M15.500 5 20 9.500 15.500 14M20 9.500H9.500a5 5 0 0 0 0 10H15"/></svg></button>
+  <button id="bFull" class="ic" aria-label="Sadece saha"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
   <button id="bShare" class="main" data-tab="paylas">Paylaş</button>
 </header>
 <nav id="dock"></nav>
@@ -25,7 +25,7 @@
   <div id="hint" hidden><span></span><button id="hintx">Bitti</button></div>
   <input type="color" id="vcol" tabindex="-1" aria-label="Yelek rengi" value="#ffe600">
   <div id="chips"></div>
-  <div id="zoom"><button data-z="+" aria-label="Yakınlaştır">+</button><button data-z="-" aria-label="Uzaklaştır">−</button><button data-z="v" aria-label="Kamera açısı"><svg viewBox="0 0 24 24"><path d="M7 5h10l4 14H3zM5 12h14"/></svg></button></div>
+  <div id="zoom"><button data-z="+" aria-label="Yakınlaştır">+</button><button data-z="-" aria-label="Uzaklaştır">−</button><button data-z="v" aria-label="Kamera açısı"><svg viewBox="0 0 24 24"><path d="M7.500 5.500h9l4 13h-17zM5.500 12h13"/><circle cx="12" cy="12" r="2"/></svg></button></div>
   <div id="recv" hidden><canvas id="rc"></canvas><p><i></i><span id="rtxt">Kaydediliyor</span><button id="rstop">İptal</button></p></div>
   <div id="cap" hidden></div>
   <div id="mode" hidden></div>
@@ -38,7 +38,7 @@
   <div id="frames"></div>
   <button id="bAdd" aria-label="Sahne ekle">+ Sahne</button>
   <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Zaman">
-  <button id="bMore" class="ic" aria-label="Diğer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.500"/></svg></button>
+  <button id="bMore" class="ic" aria-label="Diğer" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.200"/></svg></button>
   <div id="more" hidden><button id="bAnlat">Takıma anlat</button><button id="bLoop" aria-label="Tekrarla" aria-pressed="false">Tekrarla</button><button id="bTakip" aria-label="Topu takip et" title="Topu takip et" aria-pressed="false">Topu takip et</button><button id="bDelF" aria-label="Sahneyi sil">Sahneyi sil</button><label>Hız <select id="speed" aria-label="Hız"><option value=".5">0,5x</option><option value=".75">0,75x</option><option value="1" selected>1x</option><option value="1.5">1,5x</option><option value="2">2x</option></select></label></div>
 </footer>
 <div id="dlg" hidden><div role="dialog" aria-modal="true"><p></p><div></div></div></div>
