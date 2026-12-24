@@ -898,10 +898,10 @@ let hatT, glowT;
 function hatch() { if (hatT) return hatT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#fff'; x.lineWidth = 15; for (const o of [-64, 0, 64]) { x.beginPath(); x.moveTo(o - 8, 72); x.lineTo(o + 72, -8); x.stroke(); } hatT = new T.CanvasTexture(c); hatT.wrapS = hatT.wrapT = T.RepeatWrapping; hatT.anisotropy = 4; return hatT; }
 function glow() { if (glowT) return glowT; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return glowT = new T.CanvasTexture(c); }
 function zone(i) {
-  const P = outline(i), n = P.length - 1, pos = [], uv = [], s = [], o = i.o ?? .28;
+  const P = outline(i), n = P.length - 1, pos = [], uv = [], s = [], fa = i.fa ?? 1, o = (i.o ?? .28) * fa;
   for (let k = 0; k < n; k++) for (const q of [[i.x, i.z], P[k], P[k + 1]]) { pos.push(q[0], 0, q[1]); uv.push(q[0] / 2.4, q[1] / 2.4); }
   const m = mesh(pos, lineMat(i.c, i.hat ? Math.min(1, o * 1.5) : o), .022, 5); m.geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); if (i.hat) m.material.map = hatch();
-  dynG.add(m); strip(s, P, .22, true); dynG.add(mesh(s, lineMat(i.c, .95), .026, 6));
+  dynG.add(m); strip(s, P, .22, true); dynG.add(mesh(s, lineMat(i.c, .95 * fa), .026, 6));
 }
 function link(k, items, prog) {
   const P = k.ids.map(id => items.find(i => i.id === id)).filter(Boolean).map(i => [i.x, i.z]); if (P.length < 2 || prog <= .01) return;
@@ -1004,7 +1004,7 @@ function sync(items, st, time, g) {
       if (i.t === 'p') { if (M && bl && !g) M.hd = look(to - r); Gear.pose(m.j ||= Gear.joints(m.o), M); if (fig) { m.na = numA(i, m.o.rotation.y, s, m.na); Gear.num(m.j, st.nums && i.n && !m.na ? st.roster?.[i.tm]?.[i.n]?.no || i.n : '', v || c); } }
     }
     if (i.lk) { const a = V(i.x, 1 * s, i.z), b = V(i.lk[0], 1.55 * i.lk[2] + i.lk[3], i.lk[1]), d = b.clone().sub(a), L = d.length(); if (L > .2) for (const o of [-.16, .16]) { const m2 = new T.Mesh(new T.CylinderGeometry(.09, .09, L, 8), new T.MeshBasicMaterial({ color: c })); m2.position.copy(a).addScaledVector(d, .5).add(V(-d.z / L * o * 2, 0, d.x / L * o * 2)); m2.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); m2.castShadow = true; dynG.add(m2); } }
-    if (i.hl) { const g = new T.Mesh(new T.PlaneGeometry(9.5 * s, 9.5 * s).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glow(), color: i.hl, transparent: true, opacity: .8, depthWrite: false })); g.position.set(i.x, .04, i.z); g.renderOrder = 8; if (dark(i.hl)) { dynG.add(g); continue; } const o = []; strip(o, arc(i.x, i.z, 1.95 * s, 0, Math.PI * 2, 40), .24, true); dynG.add(g, mesh(o, lineMat(i.hl), .06, 10)); }
+    if (i.hl) { const g = new T.Mesh(new T.PlaneGeometry(9.5 * s, 9.5 * s).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glow(), color: i.hl, transparent: true, opacity: .8 * (i.fa ?? 1), depthWrite: false })); g.position.set(i.x, .04, i.z); g.renderOrder = 8; if (dark(i.hl)) { dynG.add(g); continue; } const o = []; strip(o, arc(i.x, i.z, 1.95 * s, 0, Math.PI * 2, 40), .24, true); dynG.add(g, mesh(o, lineMat(i.hl, i.fa ?? 1), .06, 10)); }
   }
   for (const [id, m] of meshes) if (!seen.has(id)) { itemG.remove(m.o); meshes.delete(id); }
   if (fig) Gear.trim(() => new Set([...meshes.values()].map(m => m.o.userData.k)));
@@ -1043,7 +1043,7 @@ function over(s, st) {
       if (fig && st.nums && i.n && meshes.get(i.id)?.na) { const hp = meshes.get(i.id).j.hip, t = VT.set(0, .84, 0).applyMatrix4(hp.matrixWorld), q = CAM.position, cx = q.x - i.x, cz = q.z - i.z, cd = .6 * k / Math.hypot(cx, q.y, cz), p = px(t.x + cx * cd, t.y, t.z + cz * cd), z = u * 1.15 * k; x.font = `700 ${z}px ${FONT}`; x.lineWidth = z * .22; x.strokeStyle = dark(c) ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.85)'; x.fillStyle = dark(c) ? '#fff' : '#14181a'; x.strokeText(st.roster?.[i.tm]?.[i.n]?.no || i.n, ...p); x.fillText(st.roster?.[i.tm]?.[i.n]?.no || i.n, ...p); }
       const ro = st.roster?.[i.tm]?.[i.n], nm = st.names && ro?.name; if (!fig) { const q = px(i.x, (meshes.get(i.id)?.dy ?? discY()) * k + (i.y || 0), i.z), r = u * DR * k; if (st.nums && i.n) { const z = r * 1.02, v = vestOf(i, st), w = !v && kitOf(i, st).length || dark(c); x.font = `800 ${z}px ${FONT}`; x.lineWidth = z * .2; x.strokeStyle = w ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.6)'; x.fillStyle = w ? '#fff' : '#14181a'; const y = q[1] + r * (v ? .2 : .05); x.strokeText(ro?.no || i.n, q[0], y); x.fillText(ro?.no || i.n, q[0], y); } if (nm) { const z = Math.max(10.5, u * 1.75); pill(nm, q[0], q[1] + r + z * .85, z); } } else if (nm) { const p = px(i.x, 0, i.z), z = Math.max(10, u * 1.6); tag(nm, p[0], p[1] + u * 1.35 * k + z * .75, z, '#ffffff'); }
     } else if (i.t === 'g' && i.k === 'numcap') { const p = px(i.x, .14, i.z), z = u * 1.5 * k; x.save(); x.translate(...p); x.scale(1, Math.max(.45, Math.cos(cam.tilt * Math.PI / 180))); x.font = `700 ${z}px ${FONT}`; x.fillStyle = dark(i.c || '#ffffff') ? '#fff' : '#14181a'; x.fillText(i.n || 1, 0, 0); x.restore(); }
-    else if (i.t === 'text') tag(i.tx || 'Yazı', ...px(i.x, 0, i.z), u * 2 * k, i.c || '#ffffff', i.plain);
+    else if (i.t === 'text') { x.globalAlpha = i.fa ?? 1; tag(i.tx || 'Yazı', ...px(i.x, 0, i.z), u * 2 * k, i.c || '#ffffff', i.plain); x.globalAlpha = 1; }
   }
   for (const l of s.lines) {
     const P = path(l), L = plen(P);
@@ -1336,7 +1336,7 @@ function compile(A, B, fld, op) {
       if (b) for (const k of ['w', 'h', 's', 'o']) if (typeof i[k] === 'number' && typeof b[k] === 'number' && (i.t !== 'p' || k === 's')) o[k] = i[k] + (b[k] - i[k]) * e; if (b && i.t !== 'p' && !segs[i.id] && i.r != null && b.r != null && i.r !== b.r) o.r = turn(i.r, b.r, e);
       out[i.id] = o;
     }
-    if (lite) return { items: A.items.map(i => out[i.id]) }; const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + .12) / .25)), done: (u => q.q ? along(q.q, pc(q.q, u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
+    if (lite) return { items: A.items.map(i => out[i.id]) }; const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + Math.min(.12, q.t0)) / .25)), done: (u => q.q ? along(q.q, pc(q.q, u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
     const links = [...A.links.map(k => ({ ...k, prog: B && !B.links.some(q => q.id === k.id) ? 1 - Math.min(1, tt / dur * 3) : 1 })), ...(B ? B.links.filter(k => !A.links.some(q => q.id === k.id)).map(k => ({ ...k, prog: Math.max(0, tt / dur * 1.5 - .5) })) : [])];
     return { items: A.items.map(i => out[i.id]), lines, links, net, hit: hits.map(q => q && tt > q.t ? [q.x, q.y, tt - q.t] : null), time: tt, mo: () => [api, tt] };
   }
@@ -2316,7 +2316,13 @@ function ask(t, opts) { const d = $('dlg'), [p, b] = d.firstElementChild.childre
 /* ---------- oynatma ---------- */
 const GAP = 0, tempo = () => pr.style === 'figur' ? 1.11 : 1.295; // sahneler seri aksın
 function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); tl.push({ i, c, t, d }); t += d + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
-function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; if (pr.trail) o.trails = trails(t); return o; }
+// Alan, yazı ve vurgu sahne değişince birden belirmez, yumuşakça açılıp kapanır; anlatımda oklar hep tam çizilidir
+function soft(o, s, t) {
+  const F0 = pr.frames[s.i - 1], F1 = pr.frames[s.i + 1], w = Math.min(.3, s.d / 2), a = sn ? 1 : Math.min(1, (t - s.t) / w), b = Math.min(1, (s.t + s.d - t) / w), sm = S.sm;
+  if (a < 1 && F0 || b < 1 && F1) for (const i of o.items) { const z = i.t === 'zone' || i.t === 'text'; if (!z && !i.hl) continue; const has = F => F.items.some(q => q.id === i.id && (z || q.hl === i.hl)); let f = 1; if (a < 1 && F0 && !has(F0)) f = sm(a); if (b < 1 && F1 && !has(F1)) f = Math.min(f, sm(b)); if (f < 1) i.fa = f; }
+  if (sn) for (const l of o.lines) if (l.prog != null) l.prog = 1;
+}
+function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; soft(o, s, t); if (pr.trail) o.trails = trails(t); return o; }
 function trails(t) { const o = {}; for (const s of tl) { if (s.t > t) break; const n = 14, m = Math.min(1, (t - s.t) / s.d); for (let j = 0; j <= n * m + .001; j++) s.c.state(j / n * s.c.dur).items.forEach(i => { if (i.t === 'p' || i.t === 'ball') (o[i.id] ||= { P: [], c: i.t === 'ball' ? '#ffe94a' : S.colorOf(i, pr) }).P.push([i.x, i.z]); }); } return Object.values(o).filter(q => q.P.length > 1 && S.plen(q.P) > .5); }
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></svg>', STOP = '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 6h2.500v12H7zM14.500 6H17v12h-2.500z"/></svg>', KALEM = '<svg viewBox="0 0 24 24"><path d="m4 20 1-4.800L15.700 4.500l3.800 3.800L8.800 19zM13 7.200l3.800 3.800"/></svg>';
 // Duraklat: görüntü olduğu yerde kalır, Oynat kaldığı yerden sürer

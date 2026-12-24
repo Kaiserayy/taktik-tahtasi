@@ -104,7 +104,13 @@ function ask(t, opts) { const d = $('dlg'), [p, b] = d.firstElementChild.childre
 /* ---------- oynatma ---------- */
 const GAP = 0, tempo = () => pr.style === 'figur' ? 1.11 : 1.295; // sahneler seri aksın
 function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = c.dur * (f.dm || 1) / tempo(); tl.push({ i, c, t, d }); t += d + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
-function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; if (pr.trail) o.trails = trails(t); return o; }
+// Alan, yazı ve vurgu sahne değişince birden belirmez, yumuşakça açılıp kapanır; anlatımda oklar hep tam çizilidir
+function soft(o, s, t) {
+  const F0 = pr.frames[s.i - 1], F1 = pr.frames[s.i + 1], w = Math.min(.3, s.d / 2), a = sn ? 1 : Math.min(1, (t - s.t) / w), b = Math.min(1, (s.t + s.d - t) / w), sm = S.sm;
+  if (a < 1 && F0 || b < 1 && F1) for (const i of o.items) { const z = i.t === 'zone' || i.t === 'text'; if (!z && !i.hl) continue; const has = F => F.items.some(q => q.id === i.id && (z || q.hl === i.hl)); let f = 1; if (a < 1 && F0 && !has(F0)) f = sm(a); if (b < 1 && F1 && !has(F1)) f = Math.min(f, sm(b)); if (f < 1) i.fa = f; }
+  if (sn) for (const l of o.lines) if (l.prog != null) l.prog = 1;
+}
+function stateT(t) { let s = tl[0]; for (const q of tl) if (t >= q.t) s = q; const k = Math.min(1, (t - s.t) / s.d), o = s.c.state(k * s.c.dur); o.frame = s.i; o.T = t; soft(o, s, t); if (pr.trail) o.trails = trails(t); return o; }
 function trails(t) { const o = {}; for (const s of tl) { if (s.t > t) break; const n = 14, m = Math.min(1, (t - s.t) / s.d); for (let j = 0; j <= n * m + .001; j++) s.c.state(j / n * s.c.dur).items.forEach(i => { if (i.t === 'p' || i.t === 'ball') (o[i.id] ||= { P: [], c: i.t === 'ball' ? '#ffe94a' : S.colorOf(i, pr) }).P.push([i.x, i.z]); }); } return Object.values(o).filter(q => q.P.length > 1 && S.plen(q.P) > .5); }
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z"/></svg>', STOP = '<svg viewBox="0 0 24 24"><path d="M7 7h10v10H7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 6h2.500v12H7zM14.500 6H17v12h-2.500z"/></svg>', KALEM = '<svg viewBox="0 0 24 24"><path d="m4 20 1-4.800L15.700 4.500l3.800 3.800L8.800 19zM13 7.200l3.800 3.800"/></svg>';
 // Duraklat: görüntü olduğu yerde kalır, Oynat kaldığı yerden sürer

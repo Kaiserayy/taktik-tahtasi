@@ -199,10 +199,10 @@ let hatT, glowT;
 function hatch() { if (hatT) return hatT; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#fff'; x.lineWidth = 15; for (const o of [-64, 0, 64]) { x.beginPath(); x.moveTo(o - 8, 72); x.lineTo(o + 72, -8); x.stroke(); } hatT = new T.CanvasTexture(c); hatT.wrapS = hatT.wrapT = T.RepeatWrapping; hatT.anisotropy = 4; return hatT; }
 function glow() { if (glowT) return glowT; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.45, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return glowT = new T.CanvasTexture(c); }
 function zone(i) {
-  const P = outline(i), n = P.length - 1, pos = [], uv = [], s = [], o = i.o ?? .28;
+  const P = outline(i), n = P.length - 1, pos = [], uv = [], s = [], fa = i.fa ?? 1, o = (i.o ?? .28) * fa;
   for (let k = 0; k < n; k++) for (const q of [[i.x, i.z], P[k], P[k + 1]]) { pos.push(q[0], 0, q[1]); uv.push(q[0] / 2.4, q[1] / 2.4); }
   const m = mesh(pos, lineMat(i.c, i.hat ? Math.min(1, o * 1.5) : o), .022, 5); m.geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); if (i.hat) m.material.map = hatch();
-  dynG.add(m); strip(s, P, .22, true); dynG.add(mesh(s, lineMat(i.c, .95), .026, 6));
+  dynG.add(m); strip(s, P, .22, true); dynG.add(mesh(s, lineMat(i.c, .95 * fa), .026, 6));
 }
 function link(k, items, prog) {
   const P = k.ids.map(id => items.find(i => i.id === id)).filter(Boolean).map(i => [i.x, i.z]); if (P.length < 2 || prog <= .01) return;
@@ -305,7 +305,7 @@ function sync(items, st, time, g) {
       if (i.t === 'p') { if (M && bl && !g) M.hd = look(to - r); Gear.pose(m.j ||= Gear.joints(m.o), M); if (fig) { m.na = numA(i, m.o.rotation.y, s, m.na); Gear.num(m.j, st.nums && i.n && !m.na ? st.roster?.[i.tm]?.[i.n]?.no || i.n : '', v || c); } }
     }
     if (i.lk) { const a = V(i.x, 1 * s, i.z), b = V(i.lk[0], 1.55 * i.lk[2] + i.lk[3], i.lk[1]), d = b.clone().sub(a), L = d.length(); if (L > .2) for (const o of [-.16, .16]) { const m2 = new T.Mesh(new T.CylinderGeometry(.09, .09, L, 8), new T.MeshBasicMaterial({ color: c })); m2.position.copy(a).addScaledVector(d, .5).add(V(-d.z / L * o * 2, 0, d.x / L * o * 2)); m2.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); m2.castShadow = true; dynG.add(m2); } }
-    if (i.hl) { const g = new T.Mesh(new T.PlaneGeometry(9.5 * s, 9.5 * s).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glow(), color: i.hl, transparent: true, opacity: .8, depthWrite: false })); g.position.set(i.x, .04, i.z); g.renderOrder = 8; if (dark(i.hl)) { dynG.add(g); continue; } const o = []; strip(o, arc(i.x, i.z, 1.95 * s, 0, Math.PI * 2, 40), .24, true); dynG.add(g, mesh(o, lineMat(i.hl), .06, 10)); }
+    if (i.hl) { const g = new T.Mesh(new T.PlaneGeometry(9.5 * s, 9.5 * s).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map: glow(), color: i.hl, transparent: true, opacity: .8 * (i.fa ?? 1), depthWrite: false })); g.position.set(i.x, .04, i.z); g.renderOrder = 8; if (dark(i.hl)) { dynG.add(g); continue; } const o = []; strip(o, arc(i.x, i.z, 1.95 * s, 0, Math.PI * 2, 40), .24, true); dynG.add(g, mesh(o, lineMat(i.hl, i.fa ?? 1), .06, 10)); }
   }
   for (const [id, m] of meshes) if (!seen.has(id)) { itemG.remove(m.o); meshes.delete(id); }
   if (fig) Gear.trim(() => new Set([...meshes.values()].map(m => m.o.userData.k)));
@@ -344,7 +344,7 @@ function over(s, st) {
       if (fig && st.nums && i.n && meshes.get(i.id)?.na) { const hp = meshes.get(i.id).j.hip, t = VT.set(0, .84, 0).applyMatrix4(hp.matrixWorld), q = CAM.position, cx = q.x - i.x, cz = q.z - i.z, cd = .6 * k / Math.hypot(cx, q.y, cz), p = px(t.x + cx * cd, t.y, t.z + cz * cd), z = u * 1.15 * k; x.font = `700 ${z}px ${FONT}`; x.lineWidth = z * .22; x.strokeStyle = dark(c) ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.85)'; x.fillStyle = dark(c) ? '#fff' : '#14181a'; x.strokeText(st.roster?.[i.tm]?.[i.n]?.no || i.n, ...p); x.fillText(st.roster?.[i.tm]?.[i.n]?.no || i.n, ...p); }
       const ro = st.roster?.[i.tm]?.[i.n], nm = st.names && ro?.name; if (!fig) { const q = px(i.x, (meshes.get(i.id)?.dy ?? discY()) * k + (i.y || 0), i.z), r = u * DR * k; if (st.nums && i.n) { const z = r * 1.02, v = vestOf(i, st), w = !v && kitOf(i, st).length || dark(c); x.font = `800 ${z}px ${FONT}`; x.lineWidth = z * .2; x.strokeStyle = w ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.6)'; x.fillStyle = w ? '#fff' : '#14181a'; const y = q[1] + r * (v ? .2 : .05); x.strokeText(ro?.no || i.n, q[0], y); x.fillText(ro?.no || i.n, q[0], y); } if (nm) { const z = Math.max(10.5, u * 1.75); pill(nm, q[0], q[1] + r + z * .85, z); } } else if (nm) { const p = px(i.x, 0, i.z), z = Math.max(10, u * 1.6); tag(nm, p[0], p[1] + u * 1.35 * k + z * .75, z, '#ffffff'); }
     } else if (i.t === 'g' && i.k === 'numcap') { const p = px(i.x, .14, i.z), z = u * 1.5 * k; x.save(); x.translate(...p); x.scale(1, Math.max(.45, Math.cos(cam.tilt * Math.PI / 180))); x.font = `700 ${z}px ${FONT}`; x.fillStyle = dark(i.c || '#ffffff') ? '#fff' : '#14181a'; x.fillText(i.n || 1, 0, 0); x.restore(); }
-    else if (i.t === 'text') tag(i.tx || 'Yazı', ...px(i.x, 0, i.z), u * 2 * k, i.c || '#ffffff', i.plain);
+    else if (i.t === 'text') { x.globalAlpha = i.fa ?? 1; tag(i.tx || 'Yazı', ...px(i.x, 0, i.z), u * 2 * k, i.c || '#ffffff', i.plain); x.globalAlpha = 1; }
   }
   for (const l of s.lines) {
     const P = path(l), L = plen(P);
@@ -637,7 +637,7 @@ function compile(A, B, fld, op) {
       if (b) for (const k of ['w', 'h', 's', 'o']) if (typeof i[k] === 'number' && typeof b[k] === 'number' && (i.t !== 'p' || k === 's')) o[k] = i[k] + (b[k] - i[k]) * e; if (b && i.t !== 'p' && !segs[i.id] && i.r != null && b.r != null && i.r !== b.r) o.r = turn(i.r, b.r, e);
       out[i.id] = o;
     }
-    if (lite) return { items: A.items.map(i => out[i.id]) }; const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + .12) / .25)), done: (u => q.q ? along(q.q, pc(q.q, u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
+    if (lite) return { items: A.items.map(i => out[i.id]) }; const lines = A.lines.map(l => { const q = L.find(z => z.l === l); return q ? { ...l, rp: q.rp, prog: Math.max(0, Math.min(1, (tt - q.t0 + Math.min(.12, q.t0)) / .25)), done: (u => q.q ? along(q.q, pc(q.q, u)).d / (q.q.L || 1) : l.air ? u : 1 - Math.pow(1 - u, 1.5))(Math.max(0, Math.min(1, (tt - q.t0) / (q.t1 - q.t0)))), fade: 1 } : l; });
     const links = [...A.links.map(k => ({ ...k, prog: B && !B.links.some(q => q.id === k.id) ? 1 - Math.min(1, tt / dur * 3) : 1 })), ...(B ? B.links.filter(k => !A.links.some(q => q.id === k.id)).map(k => ({ ...k, prog: Math.max(0, tt / dur * 1.5 - .5) })) : [])];
     return { items: A.items.map(i => out[i.id]), lines, links, net, hit: hits.map(q => q && tt > q.t ? [q.x, q.y, tt - q.t] : null), time: tt, mo: () => [api, tt] };
   }
