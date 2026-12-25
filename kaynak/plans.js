@@ -1,6 +1,6 @@
 window.PLANS = [];
 PLANS.push({ key: 'ant_isinma', cat: 'Antrenman', name: 'Dinamik ısınma parkuru', yas: 8, konu: 'Isınma', note: '10-12 dakika: dört kulvar, sekiz oyuncu. Her kulvardan 4 geçiş yap, tempoyu her turda biraz artır. Koçluk noktası: ayak ucunda, dik gövdeyle ve kolları kullanarak hareket et.', fn: ({ P, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const X = [-21, -7, 7, 21];
+  p.field.type = 'yarim'; p.style = 'top'; const X = [-21, -7, 7, 21];
   G('ladder', -21, -23, { r: Math.PI / 2 });
   for (let i = 0; i < 4; i++) G('hurdleLow', -7, -15 - i * 5);
   for (let i = 0; i < 5; i++) G('ring', 7 + (i % 2 ? 1.2 : -1.2), -15 - i * 3.6);
@@ -15,7 +15,7 @@ PLANS.push({ key: 'ant_isinma', cat: 'Antrenman', name: 'Dinamik ısınma parkur
   N('Yeni kulvarda tempo artar: ilk grup yarışır, çizgiyi ilk geçen kazanır.'); [A[3], A[0], A[1], A[2]].forEach((o, i) => git(o, i, -43));
 } });
 PLANS.push({ key: 'ant_slalom_sut', cat: 'Antrenman', name: 'Çift kulvar slalom ve şut', yas: 9, konu: 'Dripling', note: '15 dakika: her oyuncu her kulvardan 5 tekrar yapar. Toplar iki çantadan gelir, şuttan sonra dış taraftan dön. Koçluk noktası: direğe yaklaşırken küçük dokun, son direkten sonra başını kaldırıp kaleye bak.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true });
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true });
   for (let i = 0; i < 4; i++) { G('polebase', 15, -14 - i * 4.5); G('cone', -15, -14 - i * 4.5); }
   G('bag', 17.8, -6.4); G('bag', -17.8, -6.4);
   const a = P('a', 7, 15, -8), b = P('a', 11, -15, -8), c = P('a', 8, 15, -3), d = P('a', 10, -15, -3); B(13.6, -9.2); B(-13.6, -9.2);
@@ -33,7 +33,7 @@ PLANS.push({ key: 'ant_slalom_sut', cat: 'Antrenman', name: 'Çift kulvar slalom
   L('drib', 1, [a, [8, -32], [3, -37]]); L('run', 1, [D, [9, -36.5]]); L('shot', 2, [a, [-2.6, -53]]);
 } });
 PLANS.push({ key: 'ant_engel_bitiris', cat: 'Antrenman', name: 'Engel, sprint ve bitiriş', yas: 12, konu: 'Bitiricilik', note: '15 dakika: 6 tekrar, tekrarlar arasında 60-90 saniye dinlen. Kanattaki oyuncu topları çantadan alır, 5 atakta bir değişir. Koçluk noktası: son engelden yumuşak in, ilk üç adımı kısa ve güçlü at.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true });
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true });
   for (let i = 0; i < 3; i++) G('hurdleLow', 4, -12.5 - i * 5);
   for (let i = 0; i < 4; i++) G('ring', -14 + (i % 2 ? 1.2 : -1.2), -12 - i * 3.6);
   G('bag', 25.6, -28.4);
@@ -50,7 +50,7 @@ PLANS.push({ key: 'ant_engel_bitiris', cat: 'Antrenman', name: 'Engel, sprint ve
   L('run', 1, [c, [6, -45]]); L('run', 1, [d, [-1, -35]]); L('pass', 1, [w, d]); L('shot', 2, [d, [-2.7, -53]]);
 } });
 PLANS.push({ key: 'ant_duvar_pasi', cat: 'Antrenman', name: 'Duvar pası ve şut', yas: 10, konu: 'Pas', note: '15 dakika: her taraftan 6 tekrar, sonra kulvar değiştir. Duvarın yoksa kenara bir arkadaş koy. Koçluk noktası: pası verir vermez hızlan, pas ile koşu tek hareket gibi olsun.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true });
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true });
   G('wall', -20, -25, { r: Math.PI / 2 }); G('wall', 20, -25, { r: Math.PI / 2 }); G('dummy', -8.4, -25); G('dummy', 8.4, -25); G('bag', -5.6, -14.2); G('bag', 5.6, -14.2);
   const a = P('a', 8, -8, -16), b = P('a', 10, 8, -16), c = P('a', 6, -8, -9), d = P('a', 7, 8, -9); B(-9.6, -17.2); B(9.6, -17.2);
   N('8 topu duvara verir, mankenin öbür yanından koşar, dönen topu alıp vurur.');
@@ -67,7 +67,7 @@ PLANS.push({ key: 'ant_duvar_pasi', cat: 'Antrenman', name: 'Duvar pası ve şut
   L('run', 1, [c, [4, -43], [26, -34], [27, -12], [8, -7]]); L('run', 1, [d, [-14, -36], [-27, -30], [-27, -10], [-8, -7]]); L('run', 1, [a, [-8, -16]]); L('run', 1, [b, [0, -18], [8, -16]]);
 } });
 PLANS.push({ key: 'ant_uclu_pas', cat: 'Antrenman', name: 'Üçüncü adam ve bitiriş', yas: 12, konu: 'Pas', note: '15-20 dakika: 8 tekrar, her ataktan sonra herkes bir sonraki role geçer. Önce mankenle, sonra savunmacıyla oyna. Koçluk noktası: üçüncü adam koşusuna top geri bırakılırken başla, pası bekleme.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true }); G('dummy', -1, -35); G('dummy', 14, -34); G('bag', -13.6, -4);
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true }); G('dummy', -1, -35); G('dummy', 14, -34); G('bag', -13.6, -4);
   const a = P('a', 6, -11, -9), b = P('a', 9, 1, -25), c = P('a', 8, 14, -11), d = P('a', 10, -11, -3); B(-9.6, -10.6);
   N('6 topu 9 numaraya oynar. 9 yüzü dönük gelen 8 numaraya bırakır, 6 koşuya başlar.');
   L('pass', 1, [a, b]); L('run', 2, [c, [10, -19]]); L('pass', 2, [b, c]); L('run', 2, [a, [-15, -25]]);
@@ -80,8 +80,8 @@ PLANS.push({ key: 'ant_uclu_pas', cat: 'Antrenman', name: 'Üçüncü adam ve bi
   N('10 kapalı, orta boş: 6 kendi etrafında döner, 9 topu ona atar ve 6 bitirir.');
   L('run', 1, [a, [6, -40]]); L('pass', 1, [b, a]); L('run', 1, [d, [-13, -39]]); L('run', 1, [D, [-9, -40]]); L('shot', 2, [a, [-2.6, -53]]);
 } });
-PLANS.push({ key: 'ant_rondo', cat: 'Antrenman', name: 'Top saklama 4v2', yas: 8, konu: 'Top saklama', note: '4 x 3 dakika, aralarda 1 dakika dinlen. Alanı 10x10 metre kur (çizim büyütülmüştür), usta gruplarda 8x8. İki savunmacının arasından geçen pas 2 puan. Koçluk noktası: top gelmeden etrafına bak, vücudunu açık tut.', fn: ({ P, B, G, L, Z, N, set, del, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; Z('rect', 0, -26, 24, 24, '#ffffff', { o: .14 }); const S = '#ffe600';
+PLANS.push({ key: 'ant_rondo', cat: 'Antrenman', name: 'Top saklama 4v2', yas: 8, konu: 'Top saklama', note: '4 x 3 dakika, aralarda 1 dakika dinlen. Alanı 10x10 metre kur (çizim büyütülmüştür), usta gruplarda 8x8. İki savunmacının arasından geçen pas 2 puan. Koçluk noktası: top gelmeden etrafına bak, vücudunu açık tut.', fn: ({ P, B, G, L, Z, N: N0, set, del, p }) => {
+  p.field.type = 'yarim'; p.style = 'top'; p.react = false; const N = s => N0(s, { react: false, dm: 1.3 }); Z('rect', 0, -26, 24, 24, '#ffffff', { o: .14 }); const S = '#ffe600';
   for (const x of [-12, 12]) for (const z of [-38, -14]) G('cap', x, z);
   G('bag', 21, -17); P('c', 1, 19, -19);
   const a = P('a', 2, 0, -38), b = P('a', 3, 12, -26), c = P('a', 4, 0, -14), d = P('a', 5, -12, -26), x = P('b', 6, -5, -25, { v: S }), y = P('b', 7, 5, -27, { v: S }); const t = B(-10.6, -27.4);
@@ -100,7 +100,7 @@ PLANS.push({ key: 'ant_rondo', cat: 'Antrenman', name: 'Top saklama 4v2', yas: 8
   L('pass', 1, [b, y]); L('run', 1, [a, [3, -32]]); L('run', 1, [x, [-3, -29]]); L('pass', 2, [y, d]); L('run', 2, [x, [-7.5, -27]]); L('run', 2, [a, [-2, -29]]);
 } });
 PLANS.push({ key: 'ant_hizli_hucum', cat: 'Antrenman', name: 'Hızlı hücum 3v2', yas: 12, konu: 'Geçiş', note: '15-20 dakika: 8-10 atak, her atak en çok 8 saniye. Ataktan sonra ikinci dalga başlar, savunma topu kazanırsa mini kaleye oynar. Koçluk noktası: savunmacıyı üstüne çek, pası ancak o sana gelince ver.', fn: ({ P, B, G, L, N, del, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const k = P('b', 1, 0, -50.5, { gk: true }), D = P('b', 4, -4, -31), E = P('b', 5, 5, -29), F = P('b', 6, 26, -4);
+  p.field.type = 'yarim'; p.style = 'top'; const k = P('b', 1, 0, -50.5, { gk: true }), D = P('b', 4, -4, -31), E = P('b', 5, 5, -29), F = P('b', 6, 26, -4);
   G('bag', -9, -3); G('mini', 17, -1.5, { r: Math.PI / 2 }); G('mini', -22, -1.5, { r: Math.PI / 2 });
   const a = P('a', 10, 0, -7), b = P('a', 7, 20, -11), c = P('a', 11, -20, -11), d = P('a', 8, -5, -3); const t = B(0, -9);
   N('10 ortadan sürer, 7 ve 11 geniş koşar. İki savunmacı dar kalıp geri çekilir.', { dm: 1.4 });
@@ -146,7 +146,7 @@ const ayak = (B, at, o, dx = .8, dz = -1.4) => { const q = at(o); return B(q[0] 
 const yansit = (n, a, b) => { const u = q => { const d = Math.hypot(q[0] - n[0], q[1] - n[1]); return [(q[0] - n[0]) / d, (q[1] - n[1]) / d]; }, p = u(a), q = u(b); return Math.atan2(-(p[0] + q[0]), p[1] + q[1]); };
 
 PLANS.push({ key: 'rondo', cat: 'Antrenman', name: 'Çift alan rondo', yas: 11, konu: 'Top saklama', note: 'Üç ayrı karede 3 dış oyuncu ve içteki joker, 2 savunmacıya karşı top saklar. 4 x 2 dakika, topu kaptıran içeri girer. Koçluk noktası: içteki joker top gelmeden önce omzunun üstünden baksın.', fn: ({ P, B, G, L, Z, N: N0, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p, 1.6);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p, 1.6);
   const R = [[-18, -38], [18, -38], [0, -14]].map(([x, z], i) => {
     Z('rect', x, z, 17, 17, '#ffffff', { o: .1 }); Z('rect', x, z, 8, 8, '#ffe94a', { o: .25 });
     for (const s of [-1, 1]) for (const t of [-1, 1]) G('cap', x + s * 8.5, z + t * 8.5);
@@ -167,7 +167,7 @@ PLANS.push({ key: 'rondo', cat: 'Antrenman', name: 'Çift alan rondo', yas: 11, 
 } });
 
 PLANS.push({ key: 'kare', cat: 'Antrenman', name: 'Pas karesi', yas: 9, konu: 'Pas', note: '24 metrelik karede 5 oyuncu, 3 x 4 dakika. Önce pas ver ve takip et, sonra ver-kaç, sonra ters yön. Koçluk noktası: topu açık vücutla, kaleye uzak ayağınla al ve pasın hemen ardından hareketlen.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur';
+  p.field.type = 'yarim'; p.style = 'top';
   for (const x of [-15, 15]) for (const z of [-41, -9]) G('cone', x, z);
   const a = P('a', 2, -12, -13), b = P('a', 3, -12, -37), c = P('a', 4, 12, -37), d = P('a', 5, 12, -13), e = P('a', 6, -17, -13); B(-11.4, -14.6);
   N('Pas ver ve takip et: her oyuncu pas attığı köşeye koşar.');
@@ -183,7 +183,7 @@ PLANS.push({ key: 'kare', cat: 'Antrenman', name: 'Pas karesi', yas: 9, konu: 'P
 } });
 
 PLANS.push({ key: 'slalom', cat: 'Antrenman', name: 'Kapıdan geç ve vur', yas: 9, konu: 'Dripling', note: 'İki kulvarda üçer kapı, ortada top çantasıyla koç. Her oyuncu 6 tekrar, 15 dakika. Koçluk noktası: kapıya yaklaşırken küçük dokun, son kapıdan çıkınca başını kaldır ve köşeyi seç.', fn: ({ P, B, G, L, N: N0, del, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const Y = s => [[13 * s, -13], [18 * s, -20], [12 * s, -27]];
   for (const s of [1, -1]) { const q = [[15 * s, -6], ...Y(s), [7 * s, -34]]; for (let i = 1; i < 4; i++) G('gate', ...q[i], { r: Math.atan2(q[i + 1][1] - q[i - 1][1], q[i + 1][0] - q[i - 1][0]) }); }
   const k = P('b', 1, 0, -50.2, { gk: true }), c = P('c', 1, 0, -20), a = P('a', 9, 15, -6), b = P('a', 11, -15, -6), d = P('a', 7, 20, -3), e = P('a', 10, -20, -3); G('bag', 0, -16.5); const t1 = B(14.6, -7.7), t2 = B(-14.6, -7.7);
@@ -199,7 +199,7 @@ PLANS.push({ key: 'slalom', cat: 'Antrenman', name: 'Kapıdan geç ve vur', yas:
 } });
 
 PLANS.push({ key: 'bitirme', cat: 'Antrenman', name: 'Kenar ortası ve bitiriş', yas: 12, konu: 'Bitiricilik', note: 'Mankenler savunmacı yerine durur. Sağdan havadan orta, soldan yerden geri çıkarma. Her kanattan 8 tekrar, 20 dakika. Koçluk noktası: koşuya orta yapan başını kaldırınca başla, ön ve arka direği aynı anda doldur.', fn: ({ P, B, G, L, N: N0, del, at, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const k = P('b', 1, 0, -50.2, { gk: true }), a7 = P('a', 7, 27, -18), a8 = P('a', 8, 9, -13), a9 = P('a', 9, 1, -22), a11 = P('a', 11, -14, -22), a10 = P('a', 10, -7, -9), a3 = P('a', 3, -27, -18);
   G('dummy', 27, -29); G('dummy', -27, -29); G('dummy', 5, -41); G('dummy', -5, -41); G('bag', -4, -6); const t = B(10.4, -14);
   N('8 topu kanada açar, 7 mankeni çalımlayıp çizgiye iner. Forvetler ceza sahasına yaklaşır.');
@@ -232,7 +232,7 @@ PLANS.push({ key: 'parkur', cat: 'Antrenman', name: 'Kuvvet ve çeviklik parkuru
 } });
 
 PLANS.push({ key: 'yen_refleks', cat: 'Antrenman', name: 'Sektirmeli kaleci refleksi', yas: 11, konu: 'Kaleci', note: 'Koç topu açılı fileye vurur, kaleci yönü ancak sekince görür. 6 kurtarışlık seriler, kaleci değişerek 4 tur. Koçluk noktası: top fileye değdiği an ayakların yerde, eller önde ve dizler bükük olsun.', fn: ({ P, B, G, L, N: N0, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const C = [0, -32], K = [0, -50.2], nR = [10, -42], nL = [-10, -42];
   const k = P('b', 1, ...K, { gk: true }), k2 = P('b', 12, 15, -48, { gk: true, v: '#ffe600' }), c = P('c', 1, ...C), a = P('a', 9, 13, -33), b = P('a', 10, -13, -33);
   G('rbnet', ...nR, { r: yansit(nR, C, K) }); G('rbnet', ...nL, { r: yansit(nL, C, K) }); G('bag', 0, -28); G('bag', 16, -30); G('bag', -16, -30); G('cone', -5.5, -49); G('cone', 5.5, -49); B(.4, -33.7);
@@ -249,7 +249,7 @@ PLANS.push({ key: 'yen_refleks', cat: 'Antrenman', name: 'Sektirmeli kaleci refl
 } });
 
 PLANS.push({ key: 'yen_lastik', cat: 'Antrenman', name: 'Lastikle patla, sprint, şut', yas: 14, konu: 'Kondisyon', note: 'Lastik bele takılır, 8 metre dirençli koşudan sonra bırakılır ve sprint şutla biter. Kişi başı 6 tekrar, aralarda tam dinlenme. Koçluk noktası: gövde önde, kısa ve güçlü adımla it, lastik çıkınca adımı uzat.', fn: ({ P, G, L, N: N0, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const k = P('b', 1, 0, -50.2, { gk: true }), a = P('a', 9, 9, -9), b = P('a', 11, -9, -9), d = P('a', 7, 18, -6), e = P('a', 8, -18, -6), c = P('c', 1, 0, -23);
   G('band', 9, -5.5); G('band', -9, -5.5); G('gate', 9, -24, { r: -V }); G('gate', -9, -24, { r: -V }); G('bag', 0, -19);
   const cek = (o, s) => L('run', 1, [o, [9 * s, -17]]);
@@ -266,7 +266,7 @@ PLANS.push({ key: 'yen_lastik', cat: 'Antrenman', name: 'Lastikle patla, sprint,
 } });
 
 PLANS.push({ key: 'yen_baraj', cat: 'Antrenman', name: 'Hareketli barajla frikik', yas: 13, konu: 'Duran top', note: 'Tekerlekli baraj topa 9 metre uzağa çekilir, mankenler vuruşta sıçrar. Her vurucu iki taraftan 6 top. Koçluk noktası: destek ayağı topun yanında, topun altına ve yanına vur, vuruşu öne doğru bitir.', fn: ({ P, B, G, L, N: N0, del, set, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const k = P('b', 1, 0, -50.2, { gk: true }), a10 = P('a', 10, -11, -23), a8 = P('a', 8, -4, -23), a7 = P('a', 7, 14, -24), a9 = P('a', 9, 11, -37);
   const w = G('mwall', -18, -38, { r: V }); G('bag', -11.5, -29.5); G('bag', 14, -30); const t = B(-7, -29);
   N('Baraj topa 9 metre uzağa kayar, kaleci açık kalan köşeyi tutar.');
@@ -282,7 +282,7 @@ PLANS.push({ key: 'yen_baraj', cat: 'Antrenman', name: 'Hareketli barajla frikik
 } });
 
 PLANS.push({ key: 'yen_baski', cat: 'Antrenman', name: '6\'ya 4 baskı ve geri kazanma', yas: 13, konu: 'Baskı', note: 'Kaleci ve 4 oyuncu çıkış yapar, 6 oyuncu önde basar. Top kazanılınca 8 saniyede şut, çıkan takım küçük kaleye atar. 5 x 3 dakika. Koçluk noktası: ilk koşu kavisli olsun, gölgenle pas yolunu kapat.', fn: ({ P, B, G, L, Z, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur';
+  p.field.type = 'yarim'; p.style = 'top';
   const k = P('b', 1, 0, -50, { gk: true }), b4 = P('b', 4, -8, -43), b5 = P('b', 5, 9, -43), b2 = P('b', 2, -24, -35), b6 = P('b', 6, 1, -31);
   const a9 = P('a', 9, 1, -38), a11 = P('a', 11, -14, -33), a7 = P('a', 7, 15, -34), a10 = P('a', 10, 6, -26), a8 = P('a', 8, -5, -23), a3 = P('a', 3, -20, -17);
   G('mini', 17, -2.5, { r: Math.PI }); G('mini', -17, -2.5, { r: Math.PI }); B(0, -48.4);
@@ -299,7 +299,7 @@ PLANS.push({ key: 'yen_baski', cat: 'Antrenman', name: '6\'ya 4 baskı ve geri k
 } });
 
 PLANS.push({ key: 'yen_kanat', cat: 'Antrenman', name: 'Kanat düellosu ve orta', yas: 12, konu: 'Dripling', note: 'Kanat koridorunda bire bir, ortada 2 forvet ve 2 stoper. Taraf değiştirerek 20 dakika, savunmacı topu kaparsa 1 puan alır. Koçluk noktası: savunmacının ağırlığı bir ayağa binince öbür tarafa patla.', fn: ({ P, B, G, L, Z, N: N0, del, at, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   Z('rect', 26, -31, 14, 30, '#ffe94a', { o: .16 }); Z('rect', -26, -31, 14, 30, '#7fe3ff', { o: .16 });
   const k = P('b', 1, 0, -50.2, { gk: true }), b3 = P('b', 3, 25, -34), b2 = P('b', 2, -25, -34), b4 = P('b', 4, 4, -37), b5 = P('b', 5, -7, -37);
   const a7 = P('a', 7, 26, -20), a11 = P('a', 11, -26, -20), a9 = P('a', 9, 4, -25), a10 = P('a', 10, -9, -25), a6 = P('a', 6, 2, -11); G('bag', 0, -7.5); const t = B(3.2, -12.3);
@@ -315,6 +315,154 @@ PLANS.push({ key: 'yen_kanat', cat: 'Antrenman', name: 'Kanat düellosu ve orta'
   N('İkinci deneme: 11 dışa bakıp içeri keser, savunmacı geç kalır, şut uzak köşeye gider.');
   L('run', 1, [a11, [-26, -20]]); L('pass', 1, [a6, a11]); L('run', 1, [b2, [-26.5, -27.5]]); L('drib', 2, [a11, [-28, -23.5], [-21, -28], [-13, -33]]); L('run', 2, [b2, [-29, -27.5], [-18.5, -33.5]]); L('run', 2, [a10, [-9.5, -43]]); L('shot', 3, [a11, [2.9, -53]]);
 } });
+}
+{
+const sakin = (N, p, dm = 1) => { p.react = false; return s => N(s, { react: false, dm }); };
+const yerine = (L, k, x = 0) => L('run', 1, [k, [x, -51.7], [x, -50.2]]);
+const kur = (key, name, yas, konu, note, fn) => PLANS.push({ key, cat: 'Antrenman', name, yas, konu, note, fn: c => { c.p.field.type = 'yarim'; c.p.style = 'top'; const N = sakin(c.N, c.p, 1.15); fn({ ...c, N }); } });
+
+kur('yni_rondo52', '5v2 rondo', 9, 'Top saklama', '7 oyuncu, 12x10 metre alan (çizim büyütülmüştür). 5 x 2 dakika, dıştakiler en çok iki dokunuş. Koçluk noktası: pas vermeden önce iki seçeneğin olsun.', ({ P, B, G, L, Z, N, set }) => {
+  Z('rect', 0, -26, 27, 23, '#ffffff', { o: .14 }); for (const x of [-13.5, 13.5]) for (const z of [-37.5, -14.5]) G('cap', x, z);
+  const a2 = P('a', 2, 0, -38), a3 = P('a', 3, 14, -30), a4 = P('a', 4, 9, -14), a5 = P('a', 5, -9, -14), a6 = P('a', 6, -14, -30), b7 = P('b', 7, -3, -27), b8 = P('b', 8, 4, -23); B(-9.8, -16);
+  N('Beş oyuncu dışarıda, iki savunmacı içeride. Topa yakın olan basar, diğeri arkasını kapatır.');
+  L('pass', 1, [a5, a6]); L('run', 1, [b7, [-9.5, -28.5]]); L('pass', 2, [a6, a2]); L('run', 2, [b7, [-4, -34]]); L('run', 2, [b8, [1, -28]]);
+  N('Kısa paslar savunmayı bir tarafa çeker, top öbür tarafa döner.');
+  L('pass', 1, [a2, a3]); L('run', 1, [b8, [9.5, -29]]); L('pass', 2, [a3, a4]); L('run', 2, [b8, [8.5, -19.5]]); L('run', 2, [b7, [0, -27]]);
+  N('İki savunmacının arası açıldı: 5 dik pası aradan geçirir. Bu pas 2 puan.');
+  L('pass', 1, [a4, a5]); L('run', 1, [b8, [-3, -17]]); L('run', 1, [b7, [-10, -26]]); L('pass', 2, [a5, a2]);
+  N('2 acele eder, 7 pasın yoluna girip topu kapar.');
+  L('run', 1, [b7, [-7, -34]]); L('pass', 1, [a2, b7]);
+  N('Rol değişimi: topu kapan 7 dışarı çıkar, kaptıran 2 içeri girer. Oyun durmaz.');
+  set(b7, { tm: 'a' }); set(a2, { tm: 'b' });
+  L('drib', 1, [b7, [-2, -38]]); L('run', 1, [a2, [3, -29]]); L('run', 1, [b8, [-2, -23]]); L('pass', 2, [b7, a3]);
+});
+
+kur('yni_ypas', 'Y pas çalışması', 9, 'Pas', '6 oyuncu, kollar 15 metre. Her tarafa 3 dakika, 4 tur. Herkes attığı pasın peşinden gider. Koçluk noktası: pasın hızı arkadaşının ilk dokunuşunu kolaylaştırsın.', ({ P, B, G, L, N }) => {
+  for (const [x, z] of [[0, -9.5], [0, -24], [-17, -40], [17, -40]]) G('cone', x, z);
+  const a2 = P('a', 2, 0, -6.5), a3 = P('a', 3, 0, -2), a4 = P('a', 4, 0, -21), a5 = P('a', 5, -14, -37), a6 = P('a', 6, 14, -37), a7 = P('a', 7, 5, -2); B(1, -8.2);
+  N('2 dikine oynar, 4 tek dokunuşla geri bırakır, 2 çapraz pasla sol uçtaki 5 numarayı bulur.');
+  L('pass', 1, [a2, a4]); L('run', 2, [a2, [-2, -12]]); L('pass', 2, [a4, a2]); L('pass', 3, [a2, a5]);
+  N('Herkes pasını takip eder: 2 ortaya, 4 uca geçer. 5 topu dışarıdan sürüp başa getirir.');
+  L('drib', 1, [a5, [-20, -22], [-7, -5]]); L('run', 1, [a2, [0, -21]]); L('run', 1, [a4, [-14, -37]]); L('run', 1, [a3, [0, -6.5]]); L('pass', 2, [a5, a3]);
+  N('Aynı düzen sağa: 3 dikine, 2 geri bırakır, 3 sağ uçtaki 6 numaraya açar.');
+  L('pass', 1, [a3, a2]); L('run', 2, [a3, [2, -12]]); L('pass', 2, [a2, a3]); L('pass', 3, [a3, a6]);
+  N('Yine yer değişimi: 3 ortaya, 2 sağ uca. 6 topu sürerek 7 numaraya getirir.');
+  L('drib', 1, [a6, [20, -22], [7.5, -8]]); L('run', 1, [a3, [0, -21]]); L('run', 1, [a2, [14, -37]]); L('run', 1, [a7, [0, -6.5]]); L('pass', 2, [a6, a7]);
+  N('Zor sürüm: uçtaki oyuncu topu üçüncü adama bırakır. 7, 3, 7, 4 ve koşan 3.');
+  L('pass', 1, [a7, a3]); L('run', 2, [a7, [-2, -12]]); L('pass', 2, [a3, a7]); L('pass', 3, [a7, a4]); L('run', 4, [a3, [-5, -33]]); L('pass', 4, [a4, a3]);
+});
+
+kur('yni_44j', '4v4 ve 3 joker', 12, 'Top saklama', '11 oyuncu, 30x25 metre. 4 x 3 dakika. Topu alan takım jokerlerle 7 kişi olur, 6 pas 1 puan. Koçluk noktası: topu alınca önce ortadaki jokere bak, sonra uzak kenarı gör.', ({ P, B, G, L, Z, N }) => {
+  Z('rect', 0, -26, 38, 30, '#ffffff', { o: .12 }); for (const x of [-19, 19]) for (const z of [-41, -11]) G('cap', x, z);
+  const a2 = P('a', 2, -9, -36), a3 = P('a', 3, 9, -35), a4 = P('a', 4, 10, -17), a5 = P('a', 5, -9, -16), b6 = P('b', 6, -4, -32), b7 = P('b', 7, 5, -31), b8 = P('b', 8, 5.5, -21), b9 = P('b', 9, -4.5, -20), c1 = P('c', 1, -20.5, -26), c2 = P('c', 2, 20.5, -26), c3 = P('c', 3, 0, -26); B(-9.6, -18);
+  N('Beyaz takım iki kenar ve bir orta jokerle 7 kişi oynar. 5 kenarı kullanır, 9 baskıya çıkar.');
+  L('run', 1, [b9, [-8, -20.5]]); L('pass', 1, [a5, c1]); L('pass', 2, [c1, a2]); L('run', 2, [b6, [-7, -32]]);
+  N('Baskı sola toplandı. 2 ortadaki jokere verir, joker dönüp sağdaki 4 numarayı bulur.');
+  L('pass', 1, [a2, c3]); L('run', 1, [b7, [3, -29.5]]); L('pass', 2, [c3, a4]); L('run', 2, [b8, [8, -20.5]]);
+  N('Sağ kenar da oyunda: 4 jokere, joker yukarı çıkan 3 numaraya oynar.');
+  L('pass', 1, [a4, c2]); L('run', 2, [a3, [13, -37]]); L('pass', 2, [c2, a3]); L('run', 2, [b7, [9.5, -33]]); L('run', 2, [b6, [-3, -32]]);
+  N('3 zor pası seçer: 6 yatay topu okur, araya girip kazanır.');
+  L('run', 1, [b6, [1.5, -36.5]]); L('pass', 1, [a3, b6]);
+  N('Top kırmızıda: jokerler hemen onlarla oynar. Beyaz takım en yakından baskıya başlar.');
+  L('run', 1, [a2, [-3.5, -34]]); L('pass', 1, [b6, c3]); L('run', 2, [b9, [-9, -21.5]]); L('pass', 2, [c3, b9]); L('run', 2, [a5, [-9, -17]]); L('run', 2, [a4, [4, -17]]);
+});
+
+kur('yni_2v1', '2v1 bitiriş', 10, 'Hücum', '5 oyuncu ve kaleci. 15 dakika, her ikili 6 atak yapar, atak en çok 6 saniye. Koçluk noktası: topu savunmacının üstüne sür, o sana gelince ver.', ({ P, B, G, L, N, del }) => {
+  const k = P('b', 1, 0, -50.2, { gk: true }), d = P('b', 4, 0, -34), a9 = P('a', 9, -7, -14), a10 = P('a', 10, 7, -14), a7 = P('a', 7, -7, -5), a8 = P('a', 8, 7, -5), t = B(6.6, -15.8);
+  N('10 topu savunmacının üstüne sürer, 9 aynı hizada ve geniş koşar.');
+  L('drib', 1, [a10, [4.5, -26]]); L('run', 1, [a9, [-8, -27]]); L('run', 1, [d, [2, -32]]);
+  N('Savunmacı topa çıktı: 10 tam o anda 9 numaranın önüne verir, 9 tek dokunuşla bitirir.');
+  L('run', 1, [d, [3.4, -30]]); L('run', 1, [a9, [-5, -38]]); L('pass', 1, [a10, a9]); L('shot', 2, [a9, [2.7, -53]]);
+  N('Vuranlar dışarıdan döner. 8 yeni topla, 7 onun yanında başlangıca çıkar.');
+  del(t); B(6.6, -6.8); yerine(L, k); L('run', 1, [d, [0, -34]]); L('drib', 1, [a8, [7, -14]]); L('run', 1, [a7, [-7, -14]]); L('run', 1, [a9, [-18, -34], [-18, -8], [-7, -5]]); L('run', 1, [a10, [18, -24], [18, -8], [7, -5]]);
+  N('Bu kez savunmacı pas yolunda kalır ve topa çıkmaz.');
+  L('drib', 1, [a8, [5, -27]]); L('run', 1, [a7, [-8, -28]]); L('run', 1, [d, [-2, -33.5]]);
+  N('Yol açık: 8 pas vermeden kaleye sürer ve uzak köşeye kendisi vurur.');
+  L('drib', 1, [a8, [5, -38]]); L('run', 1, [a7, [-7, -38]]); L('run', 1, [d, [.5, -39]]); L('shot', 2, [a8, [-2.7, -53]]);
+});
+
+kur('yni_orta', 'Orta ve ceza sahası koşuları', 13, 'Hücum', '6 hücumcu, 2 stoper ve kaleci. 20 dakika, iki kanattan 6 tekrar. Koçluk noktası: üç koşu üç ayrı yere yapılsın: ön direk, arka direk, penaltı noktası.', ({ P, B, L, Z, N, del, at }) => {
+  const k = P('b', 1, 0, -50.2, { gk: true }), b4 = P('b', 4, 5, -37), b5 = P('b', 5, -5, -37), a7 = P('a', 7, 25, -21), a2 = P('a', 2, 24, -8), a8 = P('a', 8, 7, -12), a9 = P('a', 9, 4, -27), a10 = P('a', 10, -4, -20), a11 = P('a', 11, -16, -27), t = B(8.7, -12.8);
+  N('8 topu sağ kanada açar. 7 içeri sürer, arkasından 2 bindirme koşusuna başlar.');
+  L('pass', 1, [a8, a7]); L('drib', 2, [a7, [20, -27]]); L('run', 2, [a2, [30, -24], [30, -31]]);
+  N('2 boş kalan çizgide topu alır. 9, 10 ve 11 ceza sahasının önünde ağırlaşıp bekler.');
+  L('run', 1, [a2, [29, -42]]); L('pass', 1, [a7, a2]); L('run', 1, [a9, [7, -33]]); L('run', 1, [a10, [-1, -30]]); L('run', 1, [a11, [-12, -35]]); L('run', 1, [b4, [5.5, -41]]); L('run', 1, [b5, [-3, -41]]);
+  N('Üç koşu birden: 9 ön direğe, 10 penaltı noktasına, 11 arka direğe. Orta arka direkte 11 ile buluşur.');
+  L('run', 1, [a9, [5.5, -46.5]]); L('run', 1, [a10, [0, -39]]); L('run', 1, [a11, [-6.5, -46]]); L('run', 1, [b4, [3, -46]]); L('run', 1, [b5, [-2, -44]]); L('pass', 1, [a2, a11], { air: true }); L('shot', 2, [a11, [2.6, -53]]);
+  N('İkinci top: savunma kaleye gömülünce 2 topu yerden geriye çıkarır, 10 gelişine vurur.');
+  del(t); { const e = at(a2); B(e[0] - 1.6, e[1] - .8); } yerine(L, k); L('run', 1, [b4, [3.5, -47]]); L('run', 1, [b5, [-3, -47]]); L('run', 1, [a10, [2, -36]]); L('pass', 1, [a2, a10]); L('shot', 2, [a10, [-2.7, -53]]);
+});
+
+kur('yni_33', '3v3 geçiş oyunu', 12, 'Geçiş', '6 oyuncu ve kaleci. 6 x 2 dakika. Beyaz büyük kaleye, kırmızı topu kazanınca iki küçük kaleye oynar. Koçluk noktası: top kaybında ilk üç saniye en yakındaki basar.', ({ P, B, G, L, N }) => {
+  P('b', 1, 0, -50.2, { gk: true }); G('mini', 14, -2.5, { r: Math.PI }); G('mini', -14, -2.5, { r: Math.PI });
+  const a9 = P('a', 9, 0, -19), a7 = P('a', 7, 14, -23), a11 = P('a', 11, -14, -23), b4 = P('b', 4, 0, -33), b5 = P('b', 5, 9, -36), b3 = P('b', 3, -9, -36); B(.4, -20.9);
+  N('Beyaz atak yapar: 9 ortadan sürer, 7 ve 11 sahayı genişletir. Kırmızı dar kalır.');
+  L('drib', 1, [a9, [2, -26]]); L('run', 1, [a7, [16, -33]]); L('run', 1, [a11, [-15, -32]]); L('run', 1, [b4, [1.5, -31.5]]); L('run', 1, [b5, [9.5, -35]]);
+  N('7 topu alır ama içeri oynadığı pası 4 okur ve kazanır. Geçiş anı başladı.');
+  L('pass', 1, [a9, a7]); L('run', 1, [b5, [12.5, -34.5]]); L('run', 2, [b4, [6, -31]]); L('pass', 2, [a7, b4]);
+  N('Kırmızı ileri kaçar: 4 ilk pası sola, koşan 3 numaraya verir. 9 hemen geri koşar.');
+  L('run', 1, [b3, [-12, -21]]); L('pass', 1, [b4, b3]); L('run', 1, [a9, [-4, -23]]); L('run', 1, [b5, [13, -20]]); L('run', 1, [a7, [12, -27]]);
+  N('9 topun önünü kapatır. 3 ters kenarı görür, 5 küçük kaleye bitirir.');
+  L('drib', 1, [b3, [-10, -15]]); L('run', 1, [a9, [-7, -13]]); L('run', 1, [a11, [-14, -20]]); L('run', 2, [b5, [12, -9.5]]); L('pass', 2, [b3, b5]); L('shot', 3, [b5, [14, -2.8]]);
+});
+
+kur('yni_1v1', '1v1 savunma', 10, 'Savunma', '4 oyuncu, kaleci ve koç. 15 dakika, her savunmacı 8 tekrar. Topu kazanan koça oynarsa 1 puan. Koçluk noktası: hızlı yaklaş, son iki metrede yavaşla.', ({ P, B, G, L, N }) => {
+  P('b', 1, 0, -50.2, { gk: true }); const b4 = P('b', 4, 0, -34), b5 = P('b', 5, 9, -40), a7 = P('a', 7, 0, -15), a11 = P('a', 11, -7, -5), c = P('c', 1, 15, -8); G('bag', 19, -6); B(13.4, -9);
+  N('Koç topu 7 numaraya atar. Pas yoldayken 4 en hızlı koşusuyla yaklaşır.');
+  L('pass', 1, [c, a7]); L('run', 1, [b4, [1, -22.5]]);
+  N('Son metrelerde yavaşlar, yan durur ve içeriyi kapatır. 7 kenara gitmek zorunda kalır.');
+  L('drib', 1, [a7, [-7, -22]]); L('run', 1, [b4, [-3.5, -26]]);
+  N('4 acele etmez: bir kol mesafesinde geri çekilir, topla kale arasında kalır.');
+  L('drib', 1, [a7, [-11, -31]]); L('run', 1, [b4, [-7.5, -34.5]]);
+  N('7 topu ayağından açtığı an 4 araya girer, topu kazanır ve koça oynar.');
+  L('drib', 1, [a7, [-10, -36]]); L('run', 1, [b4, [-9.5, -39.8]]); L('pass', 2, [b4, c]);
+  N('Sıra yeni ikilide: 11 ile 5 yerini alır, 7 ile 4 dışarıdan yürüyerek döner.');
+  L('run', 1, [a7, [-20, -30], [-20, -8], [-7, -5]]); L('run', 1, [a11, [0, -15]]); L('run', 1, [b5, [0, -34]]); L('run', 1, [b4, [1, -44], [9, -40]]);
+});
+
+kur('yni_kayma', 'Dörtlü savunma kayması', 13, 'Savunma', '4 savunmacı, 4 pasör. 4 x 3 dakika. Önce yürüyerek, sonra maç hızında. Koçluk noktası: top yoldayken kay, top ayağa gelince yerinde ol.', ({ P, B, L, K, N }) => {
+  P('b', 1, 0, -49.5, { gk: true }); const d2 = P('b', 2, -15, -35), d5 = P('b', 5, -5, -37), d4 = P('b', 4, 5, -37), d3 = P('b', 3, 15, -35), a2 = P('a', 2, 27, -23), a6 = P('a', 6, 9, -18), a8 = P('a', 8, -9, -18), a3 = P('a', 3, -27, -23); K([d2, d5, d4, d3], '#ffe94a', { w: .5 }); B(9.6, -19.8);
+  const git = (n, l) => [d2, d5, d4, d3].forEach((o, i) => L('run', n, [o, l[i]]));
+  N('Top sağ kanada gider. Bek topa çıkar, diğer üçü arkasını kapatmak için birlikte kayar.');
+  L('pass', 1, [a6, a2]); git(1, [[-5, -35], [4, -36], [13, -34], [22.5, -28]]);
+  N('Top ortaya döner. 4 öne çıkar, yanındakiler bir adım geride üçgen kurar.');
+  L('pass', 1, [a2, a6]); git(1, [[-9, -34], [1, -34.5], [8.5, -28], [16, -33.5]]);
+  N('Top hızla sola taşınır: dörtlü pas yoldayken kayar, sol tarafta aynı şekli kurar.');
+  L('pass', 1, [a6, a8]); git(1, [[-15, -33], [-8.5, -28.5], [-1, -34.5], [9, -34]]); L('pass', 2, [a8, a3]); git(2, [[-22.5, -28], [-13, -34], [-4, -36], [5, -35]]);
+  N('Rakip geri oynar: baskı yok demektir, dörtlü hep birlikte öne çıkıp alanı daraltır.');
+  L('pass', 1, [a3, a8]); git(1, [[-15, -28], [-6, -28], [3, -28], [12, -28]]);
+  N('8 başını kaldırıp ileri bakar: arkaya top gelebilir, dörtlü aynı anda geri çekilir.');
+  L('drib', 1, [a8, [-7, -22]]); git(1, [[-13, -36], [-5, -37.5], [4, -37.5], [12, -36]]);
+});
+
+kur('yni_cikis', 'Kaleciden oyun kurma', 13, 'Taktik', 'Kaleci ve 7 oyuncu, önde basan 4 rakip. 5 x 3 dakika. İki küçük kaleden birine gol atan kazanır. Koçluk noktası: baskı nereden geliyorsa top öbür taraftan çıksın.', ({ P, B, G, L, N }) => {
+  G('mini', 14, -2.5, { r: Math.PI }); G('mini', -14, -2.5, { r: Math.PI });
+  const k = P('a', 1, 0, -50, { gk: true }), a4 = P('a', 4, -11, -45), a5 = P('a', 5, 11, -45), a2 = P('a', 2, 28, -35), a3 = P('a', 3, -28, -35), a6 = P('a', 6, 0, -33), a8 = P('a', 8, 10, -20), a10 = P('a', 10, -12, -19), b9 = P('b', 9, 1.5, -41), b11 = P('b', 11, 16, -34), b7 = P('b', 7, -16, -34), b10 = P('b', 10, 3, -29); B(0, -48.2);
+  N('Stoperler açılır, kaleci 5 numarayla başlar. Rakip 9 kavisli koşuyla basar.');
+  L('pass', 1, [k, a5]); L('run', 1, [b9, [6.5, -43]]); L('run', 1, [b11, [19, -37]]); L('run', 1, [a6, [4, -34]]);
+  N('Sağ taraf kapalı: 5 kaleciye döner, kaleci topu hemen boştaki 4 numaraya çevirir.');
+  L('pass', 1, [a5, k]); L('pass', 2, [k, a4]); L('run', 2, [b9, [-3.5, -43.5]]); L('run', 2, [b7, [-13.5, -39.5]]);
+  N('7 topa çıkınca arkasında 3 boş kalır. 4 topu çizgideki 3 numaraya açar.');
+  L('pass', 1, [a4, a3]); L('run', 1, [a10, [-17, -24]]); L('run', 1, [b10, [-6, -30]]); L('run', 1, [a6, [0, -28]]);
+  N('Üçüncü adam: 3 dikine 10 numaraya oynar, 10 yüzü dönük koşan 6 numaraya bırakır.');
+  L('pass', 1, [a3, a10]); L('run', 2, [a6, [-4, -20]]); L('pass', 2, [a10, a6]); L('run', 2, [b10, [-8, -25]]);
+  N('Baskı geride kaldı: 6 topu 8 numaranın koşusuna atar, 8 küçük kaleye bitirir.');
+  L('run', 1, [a8, [12, -10.5]]); L('pass', 1, [a6, a8]); L('run', 1, [b10, [-2, -18]]); L('shot', 2, [a8, [14, -2.8]]);
+});
+
+kur('yni_kaleci', 'Kaleci ayak çalışması', 10, 'Kaleci', '1 kaleci, 1 koç, 2 oyuncu. 4 seri x 6 tekrar, seriler arasında 1 dakika dinlen. Koçluk noktası: ayaklar birbirine çarpmasın, şut anında iki ayak da yerde olsun.', ({ P, B, G, L, N, del, at }) => {
+  const k = P('b', 1, -6, -46.5, { gk: true }), c = P('c', 1, 0, -33), a7 = P('a', 7, 25, -40), a9 = P('a', 9, -11, -33); for (const x of [-4, -1.3, 1.4, 4.1]) G('cone', x, -46.5); G('bag', 3.5, -29.5); const t = B(.3, -34.7);
+  N('Kaleci hunilerin arasından kısa ve hızlı adımlarla geçer, başı hep topta.');
+  L('run', 1, [k, [-2.6, -44.8], [0, -48.2], [2.8, -44.8], [6, -47.5]]);
+  N('Son huniden kalenin ortasına kayar, durur ve koçun yerden vurduğu topu tutar.');
+  L('run', 1, [k, [2.5, -49.5], [0, -49.8]]); L('pass', 2, [c, k]); L('pass', 3, [k, c]);
+  N('Yan adım ve uzanma: kaleci açıyı kapatır, 9 numaranın uzak köşe şutuna uçar.');
+  L('pass', 1, [c, a9]); L('run', 1, [k, [-1.2, -49.6]]); L('shot', 2, [a9, [2.4, -49.8]]);
+  N('Yüksek top: 7 ortalar, kaleci çapraz adımla çıkar ve topu en yüksek noktada alır.');
+  del(t); { const e = at(a7); B(e[0] - 1.6, e[1] - .8); } L('run', 1, [k, [2.5, -47.6]]); L('pass', 1, [a7, k], { air: true });
+  N('Topu alan kaleci oyunu hemen başlatır: koçu görür, sonra yeni tur için hunilere döner.');
+  L('pass', 1, [k, c]); L('run', 2, [k, [4, -49.2], [-5, -49.6], [-6.5, -46.5]]);
+});
 }
 // Rakibe karşı planlar: a yukarı hücum eder, b rakip.
 (()=>{

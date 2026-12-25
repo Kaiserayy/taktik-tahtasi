@@ -270,9 +270,9 @@ const stand = (A, dip, wide, st = 0, x = 0) => { A[1] = -dip; foot(A, 0, x + st,
 // Adım: basan ayak yerde kalır, havadaki ayak öne taşınır; kollar ve omuz ters yönde
 function step(A, m) {
   rest(A); const c = Math.cos(m.r), s = Math.sin(m.r), S1 = m.s || 1, v = Math.hypot(m.vx, m.vz), u = v / S1, k = sm(Math.min(u, m.am ?? u) / 3.6), tk = (1 - k) * Math.min(1, Math.abs(m.om) / 5), lad = m.lad || 0, cr = m.cr || 0; if (k + tk + cr < .004 && !m.ax && !m.az) return;
-  const df = v > .01 ? (m.vx * c + m.vz * s) / v : 1, dl = v > .01 ? (m.vz * c - m.vx * s) / v : 0, sd = Math.abs(dl), S = stride(u, sd), run = sm((u - 2.5) / 7.5) * k * (1 - .6 * lad), jk = k * sm((1 - df) * .9), f = Math.min(.46 - .24 * sm((u - 2.5) / 7.5), 1.32 / S), C = f * S * k * (1 - .45 * lad), p = m.ph - Math.floor(m.ph), w = Math.cos(PI2 * (p - .04)), bob = k * (.025 + .06 * run);
+  const df = v > .01 ? (m.vx * c + m.vz * s) / v : 1, dl = v > .01 ? (m.vz * c - m.vx * s) / v : 0, sd = Math.abs(dl), S = stride(u, sd), run = sm((u - 2.5) / 7.5) * k * (1 - .6 * lad), jk = k * sm((1 - df) * .9) * (1 - sm((Math.abs(m.om) - .6) / 1.6)), f = Math.min(.46 - .24 * sm((u - 2.5) / 7.5), 1.32 / S), C = f * S * k * (1 - .45 * lad), p = m.ph - Math.floor(m.ph), w = Math.cos(PI2 * (p - .04)), bob = k * (.025 + .06 * run);
   A[1] = -(.02 + (.05 + .02 * run) * k + .17 * jk + .34 * cr) - bob * Math.cos(2 * PI2 * (p - f / 2));
-  const af = m.ax * c + m.az * s, al = m.az * c - m.ax * s; A[5] = -clp(af / S1 / 95, -.2, .26); A[3] = clp(al / S1 / 85, -.34, .34); // gövde ivmeye yatar: hızlanırken öne, dururken geriye, dönüşte içeri
+  const af = m.ax * c + m.az * s, al = m.az * c - m.ax * s; A[5] = -clp(af / S1 / 240, 0, .06); A[3] = clp(al / S1 / 300, -.05, .05); // gövde dik kalır: dönüşte ve dururken eğilmez
   const lift = .13 * tk + k * (.16 + .44 * run * Math.max(.3, df) + .34 * lad), wide = .1 * jk + .05 * cr;
   for (let R = 0; R < 2; R++) {
     let q = p + R * .5; if (q >= 1) q -= 1; let x, y = 0; if (q < f) x = C * (.5 - q / f); else { q = (q - f) / (1 - f); const g = -C / f * (1 - f) * .45, q2 = q * q, q3 = q2 * q; x = -C / 2 + C * (3 * q2 - 2 * q3) + g * (2 * q3 - 3 * q2 + q); y = lift * Math.sin(Math.PI * Math.pow(q, .85)) * (1.18 - .5 * q); }

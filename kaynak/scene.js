@@ -425,7 +425,7 @@ function flow(tl) {
       const a = A.c.edge[id]?.b, b = B.c.edge[id].a; if (!a || !b || b.fix) continue; const va = a.v.map(q => q * ka), vb = b.v.map(q => q * kb), la = len(va), lb = len(vb); if (la < .3 || lb < .3) continue;
       const c = (va[0] * vb[0] + va[1] * vb[1]) / la / lb; let V;
       if (a.fix) V = va.map(q => q * Math.min(1, 2 * lb / la) * Math.max(0, Math.min(1, 1 + c)));
-      else if (a.q || b.q) { const m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, c), D = a.q ? va.map(q => q / la) : vb.map(q => q / lb); V = D.map(q => q * m); }
+      else if (a.q || b.q) { const m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, (1 + c) / 2), D = a.q ? va.map(q => q / la) : vb.map(q => q / lb); V = D.map(q => q * m); }
       else { V = [(va[0] + vb[0]) / 2, (va[1] + vb[1]) / 2]; const m = Math.min(1, 2 * Math.min(la, lb) / (len(V) || 1)) * Math.max(0, Math.min(1, 1 + c)); V = V.map(q => q * m); }
       const n = len(V); if (!a.fix) a.q ? (a.q.m ||= [0, 0])[1] = n / la : (A.c.bend[id] ||= [[0, 0], [0, 0]])[1] = V.map(q => q * A.d); b.q ? (b.q.m ||= [0, 0])[0] = n / lb : (B.c.bend[id] ||= [[0, 0], [0, 0]])[0] = V.map(q => q * B.d);
     }
@@ -570,6 +570,10 @@ function compile(A, B, fld, op) {
     }
     t += end + (fig ? .15 : .04);
   }
+  // aynı oyuncunun peş peşe koşuları arada durmadan bağlanır
+  for (const id in segs) for (let k = 1; k < segs[id].length; k++) {
+    const a = segs[id][k - 1], b = segs[id][k]; if (!a.q || !b.q || a.tow || b.tow || a.foll || b.foll || b.t0 - a.t1 > .2 || b.t0 - a.t1 < -.01) continue; a.t1 = b.t0; const la = a.q.L / (a.t1 - a.t0), lb = b.q.L / (b.t1 - b.t0), p = along(a.q, .995).r, r = along(b.q, .005).r, m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, (1 + Math.cos(p - r)) / 2);
+    if (m > .3) { (a.q.m ||= [0, 0])[1] = m / la; (b.q.m ||= [0, 0])[0] = m / lb; } }
   dur = t; if (O.react !== false && t > 0) { Object.assign(react, defend(A, q => state(q, true), t, segs, G, fig, fld, ev, O.dst, O.atk, !!B, O.v0)); for (const k in react) if (k !== 'dt') { const e = react[k][react[k].length - 1]; pos[k] = [e[0], e[1]]; } }
   let far = 0;
   if (B) A.items.forEach(i => { const b = B.items.find(q => q.id === i.id); if (b) { const d = [b.x - pos[i.id][0], b.z - pos[i.id][1]]; if (Math.hypot(...d) > .02) { res[i.id] = d; far = Math.max(far, Math.hypot(...d)); } } });

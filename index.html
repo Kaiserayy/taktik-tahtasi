@@ -241,6 +241,27 @@ label.btn{border-radius:10px;box-shadow:inset 0 1px #ffffff14}
 @media(min-width:1240px) and (min-height:521px){body:not(.pan) #cap{visibility:visible!important}}
 @media(orientation:landscape) and (max-height:520px){.pan #chips{flex:none}.pan header{gap:4px;padding-inline:4px}.pan #bRedo,.pan #bFull{margin-left:-4px}.pan header .ic{width:32px}.pan .name{padding-inline:8px}.pan #chips>button{padding:0 7px;font-size:14px}.pan #chips>button::after{margin-right:-2px}.pan #bShare{margin-left:0;padding:0 9px}.pan #cap{left:8px;transform:none;max-width:calc(100% - 60px)}}
 @media(max-width:700px){#mode div>span{flex:none}}@media(max-width:430px){#mode button{padding-inline:5px}#mode>div{gap:6px}}
+
+/* sahne resimleri */
+#frames{gap:6px;align-items:center;padding:2px}#frames button,#time #frames button{border-radius:7px;width:auto;min-width:0;height:auto;min-height:0;padding:0;background:none;box-shadow:none;position:relative;overflow:hidden;flex:none}
+#frames button+button::before{content:none}#frames canvas{display:block;height:38px;border-radius:6px}
+#frames button b{position:absolute;left:0;bottom:0;min-width:15px;padding:0 3px;font-size:12px;line-height:15px;text-align:center;background:var(--bar);color:var(--ink);border-radius:0 5px 0 6px}
+#frames button.on{outline:2px solid var(--tebesir);background:none;box-shadow:none}#frames button.on b{background:var(--tebesir);color:var(--onac)}
+/* menü düzeni */
+#pbody .cards{grid-template-columns:repeat(4,1fr);gap:7px}#pbody .cards button{padding:5px 3px 8px;font-size:13.5px;min-height:86px}#pbody .cards canvas{width:min(100%,64px)}#pbody .cards svg{width:50px;height:45px}
+.hs.gr{margin:14px -3px 10px}#pbody details{border-top:1px solid var(--ln);margin-top:14px}#pbody details+details{margin-top:0}#pbody summary{min-height:46px;font-size:16px}#pbody details[open]{padding-bottom:14px}
+#pbody ul{margin:0;padding-left:20px;color:var(--ink);line-height:1.4}#pbody ul li+li{margin-top:4px}#pbody .wd{width:100%;margin:10px 0 2px}
+#pbody .seg button{font-size:14.5px;padding:4px 3px}
+/* hafta */
+.wk{display:flex;align-items:center;justify-content:space-between;margin:12px 0 8px}.wk b{text-align:center;font-size:18px}.wk small{display:block;font-size:13px;font-weight:500;color:var(--mut);min-height:16px}.wk button{width:44px;min-height:40px;font-size:24px;line-height:1}
+.gn{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--ln)}.gn>span{width:42px;flex:none;display:grid;justify-items:center;font-size:14px;color:var(--mut);line-height:1.2;border-radius:9px;padding:3px 0}.gn>span b{color:var(--ink);font-size:15px}.gn.bu>span{background:var(--tebesir);color:var(--onac)}.gn.bu>span b{color:var(--onac)}
+.gn>div{flex:1;min-width:0}.gn select{width:100%;min-height:40px}.gn:not(.dolu) select{color:var(--mut);background-color:transparent}.gn small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mut);margin-top:3px}.gn input[type=time]{width:82px;flex:none;min-height:40px;padding:4px 6px;font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:1px solid var(--ln);border-radius:10px;-webkit-appearance:none;appearance:none}.gn>button{flex:none;min-height:40px;padding:0 11px}
+#pbody .hs{flex-wrap:wrap;overflow:visible}#pbody .dz{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}#pbody .dz button{padding:2px;font-size:14.5px;min-width:0}
+#pbody .op{display:grid;grid-template-columns:repeat(var(--n),1fr)}#pbody .op button{min-width:0;padding:4px 5px;line-height:1.1}#pbody .row:has(>[data-a=cam]){display:grid;grid-template-columns:repeat(4,1fr)}#pbody .row>[data-a=cam]{padding:4px}
+.fl{grid-template-columns:1fr 1fr}.fl #lq{grid-column:1/-1}.gn input[type=time]{width:66px}.gn input::-webkit-calendar-picker-indicator{display:none}
+#pbody .dz{grid-template-columns:repeat(6,1fr);gap:4px}#pbody .dz button{font-size:14px;letter-spacing:-.2px}.fl.sbl #lq{grid-column:auto}
+#pbody summary{border-top:0;margin-top:0}#pbody .seg button{flex:1 1 auto}@media(min-width:820px){#pbody .seg button{font-size:14px}#pbody .dz button{font-size:13.5px}}
+#pbody .cards i[data-thumb]{display:block;width:min(100%,64px);aspect-ratio:1}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="simge-180.png"><link rel="icon" href="simge-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Taktik"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1f4837">
@@ -569,9 +590,9 @@ const stand = (A, dip, wide, st = 0, x = 0) => { A[1] = -dip; foot(A, 0, x + st,
 // Adım: basan ayak yerde kalır, havadaki ayak öne taşınır; kollar ve omuz ters yönde
 function step(A, m) {
   rest(A); const c = Math.cos(m.r), s = Math.sin(m.r), S1 = m.s || 1, v = Math.hypot(m.vx, m.vz), u = v / S1, k = sm(Math.min(u, m.am ?? u) / 3.6), tk = (1 - k) * Math.min(1, Math.abs(m.om) / 5), lad = m.lad || 0, cr = m.cr || 0; if (k + tk + cr < .004 && !m.ax && !m.az) return;
-  const df = v > .01 ? (m.vx * c + m.vz * s) / v : 1, dl = v > .01 ? (m.vz * c - m.vx * s) / v : 0, sd = Math.abs(dl), S = stride(u, sd), run = sm((u - 2.5) / 7.5) * k * (1 - .6 * lad), jk = k * sm((1 - df) * .9), f = Math.min(.46 - .24 * sm((u - 2.5) / 7.5), 1.32 / S), C = f * S * k * (1 - .45 * lad), p = m.ph - Math.floor(m.ph), w = Math.cos(PI2 * (p - .04)), bob = k * (.025 + .06 * run);
+  const df = v > .01 ? (m.vx * c + m.vz * s) / v : 1, dl = v > .01 ? (m.vz * c - m.vx * s) / v : 0, sd = Math.abs(dl), S = stride(u, sd), run = sm((u - 2.5) / 7.5) * k * (1 - .6 * lad), jk = k * sm((1 - df) * .9) * (1 - sm((Math.abs(m.om) - .6) / 1.6)), f = Math.min(.46 - .24 * sm((u - 2.5) / 7.5), 1.32 / S), C = f * S * k * (1 - .45 * lad), p = m.ph - Math.floor(m.ph), w = Math.cos(PI2 * (p - .04)), bob = k * (.025 + .06 * run);
   A[1] = -(.02 + (.05 + .02 * run) * k + .17 * jk + .34 * cr) - bob * Math.cos(2 * PI2 * (p - f / 2));
-  const af = m.ax * c + m.az * s, al = m.az * c - m.ax * s; A[5] = -clp(af / S1 / 95, -.2, .26); A[3] = clp(al / S1 / 85, -.34, .34); // gövde ivmeye yatar: hızlanırken öne, dururken geriye, dönüşte içeri
+  const af = m.ax * c + m.az * s, al = m.az * c - m.ax * s; A[5] = -clp(af / S1 / 240, 0, .06); A[3] = clp(al / S1 / 300, -.05, .05); // gövde dik kalır: dönüşte ve dururken eğilmez
   const lift = .13 * tk + k * (.16 + .44 * run * Math.max(.3, df) + .34 * lad), wide = .1 * jk + .05 * cr;
   for (let R = 0; R < 2; R++) {
     let q = p + R * .5; if (q >= 1) q -= 1; let x, y = 0; if (q < f) x = C * (.5 - q / f); else { q = (q - f) / (1 - f); const g = -C / f * (1 - f) * .45, q2 = q * q, q3 = q2 * q; x = -C / 2 + C * (3 * q2 - 2 * q3) + g * (2 * q3 - 3 * q2 + q); y = lift * Math.sin(Math.PI * Math.pow(q, .85)) * (1.18 - .5 * q); }
@@ -1124,7 +1145,7 @@ function flow(tl) {
       const a = A.c.edge[id]?.b, b = B.c.edge[id].a; if (!a || !b || b.fix) continue; const va = a.v.map(q => q * ka), vb = b.v.map(q => q * kb), la = len(va), lb = len(vb); if (la < .3 || lb < .3) continue;
       const c = (va[0] * vb[0] + va[1] * vb[1]) / la / lb; let V;
       if (a.fix) V = va.map(q => q * Math.min(1, 2 * lb / la) * Math.max(0, Math.min(1, 1 + c)));
-      else if (a.q || b.q) { const m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, c), D = a.q ? va.map(q => q / la) : vb.map(q => q / lb); V = D.map(q => q * m); }
+      else if (a.q || b.q) { const m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, (1 + c) / 2), D = a.q ? va.map(q => q / la) : vb.map(q => q / lb); V = D.map(q => q * m); }
       else { V = [(va[0] + vb[0]) / 2, (va[1] + vb[1]) / 2]; const m = Math.min(1, 2 * Math.min(la, lb) / (len(V) || 1)) * Math.max(0, Math.min(1, 1 + c)); V = V.map(q => q * m); }
       const n = len(V); if (!a.fix) a.q ? (a.q.m ||= [0, 0])[1] = n / la : (A.c.bend[id] ||= [[0, 0], [0, 0]])[1] = V.map(q => q * A.d); b.q ? (b.q.m ||= [0, 0])[0] = n / lb : (B.c.bend[id] ||= [[0, 0], [0, 0]])[0] = V.map(q => q * B.d);
     }
@@ -1269,6 +1290,10 @@ function compile(A, B, fld, op) {
     }
     t += end + (fig ? .15 : .04);
   }
+  // aynı oyuncunun peş peşe koşuları arada durmadan bağlanır
+  for (const id in segs) for (let k = 1; k < segs[id].length; k++) {
+    const a = segs[id][k - 1], b = segs[id][k]; if (!a.q || !b.q || a.tow || b.tow || a.foll || b.foll || b.t0 - a.t1 > .2 || b.t0 - a.t1 < -.01) continue; a.t1 = b.t0; const la = a.q.L / (a.t1 - a.t0), lb = b.q.L / (b.t1 - b.t0), p = along(a.q, .995).r, r = along(b.q, .005).r, m = Math.min((la + lb) / 2, 2 * la, 2 * lb) * Math.max(0, (1 + Math.cos(p - r)) / 2);
+    if (m > .3) { (a.q.m ||= [0, 0])[1] = m / la; (b.q.m ||= [0, 0])[0] = m / lb; } }
   dur = t; if (O.react !== false && t > 0) { Object.assign(react, defend(A, q => state(q, true), t, segs, G, fig, fld, ev, O.dst, O.atk, !!B, O.v0)); for (const k in react) if (k !== 'dt') { const e = react[k][react[k].length - 1]; pos[k] = [e[0], e[1]]; } }
   let far = 0;
   if (B) A.items.forEach(i => { const b = B.items.find(q => q.id === i.id); if (b) { const d = [b.x - pos[i.id][0], b.z - pos[i.id][1]]; if (Math.hypot(...d) > .02) { res[i.id] = d; far = Math.max(far, Math.hypot(...d)); } } });
@@ -1466,7 +1491,7 @@ window.Live = { start };
 </script>
 <script>window.PLANS = [];
 PLANS.push({ key: 'ant_isinma', cat: 'Antrenman', name: 'Dinamik ısınma parkuru', yas: 8, konu: 'Isınma', note: '10-12 dakika: dört kulvar, sekiz oyuncu. Her kulvardan 4 geçiş yap, tempoyu her turda biraz artır. Koçluk noktası: ayak ucunda, dik gövdeyle ve kolları kullanarak hareket et.', fn: ({ P, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const X = [-21, -7, 7, 21];
+  p.field.type = 'yarim'; p.style = 'top'; const X = [-21, -7, 7, 21];
   G('ladder', -21, -23, { r: Math.PI / 2 });
   for (let i = 0; i < 4; i++) G('hurdleLow', -7, -15 - i * 5);
   for (let i = 0; i < 5; i++) G('ring', 7 + (i % 2 ? 1.2 : -1.2), -15 - i * 3.6);
@@ -1481,7 +1506,7 @@ PLANS.push({ key: 'ant_isinma', cat: 'Antrenman', name: 'Dinamik ısınma parkur
   N('Yeni kulvarda tempo artar: ilk grup yarışır, çizgiyi ilk geçen kazanır.'); [A[3], A[0], A[1], A[2]].forEach((o, i) => git(o, i, -43));
 } });
 PLANS.push({ key: 'ant_slalom_sut', cat: 'Antrenman', name: 'Çift kulvar slalom ve şut', yas: 9, konu: 'Dripling', note: '15 dakika: her oyuncu her kulvardan 5 tekrar yapar. Toplar iki çantadan gelir, şuttan sonra dış taraftan dön. Koçluk noktası: direğe yaklaşırken küçük dokun, son direkten sonra başını kaldırıp kaleye bak.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true });
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true });
   for (let i = 0; i < 4; i++) { G('polebase', 15, -14 - i * 4.5); G('cone', -15, -14 - i * 4.5); }
   G('bag', 17.8, -6.4); G('bag', -17.8, -6.4);
   const a = P('a', 7, 15, -8), b = P('a', 11, -15, -8), c = P('a', 8, 15, -3), d = P('a', 10, -15, -3); B(13.6, -9.2); B(-13.6, -9.2);
@@ -1499,7 +1524,7 @@ PLANS.push({ key: 'ant_slalom_sut', cat: 'Antrenman', name: 'Çift kulvar slalom
   L('drib', 1, [a, [8, -32], [3, -37]]); L('run', 1, [D, [9, -36.5]]); L('shot', 2, [a, [-2.6, -53]]);
 } });
 PLANS.push({ key: 'ant_engel_bitiris', cat: 'Antrenman', name: 'Engel, sprint ve bitiriş', yas: 12, konu: 'Bitiricilik', note: '15 dakika: 6 tekrar, tekrarlar arasında 60-90 saniye dinlen. Kanattaki oyuncu topları çantadan alır, 5 atakta bir değişir. Koçluk noktası: son engelden yumuşak in, ilk üç adımı kısa ve güçlü at.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true });
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true });
   for (let i = 0; i < 3; i++) G('hurdleLow', 4, -12.5 - i * 5);
   for (let i = 0; i < 4; i++) G('ring', -14 + (i % 2 ? 1.2 : -1.2), -12 - i * 3.6);
   G('bag', 25.6, -28.4);
@@ -1516,7 +1541,7 @@ PLANS.push({ key: 'ant_engel_bitiris', cat: 'Antrenman', name: 'Engel, sprint ve
   L('run', 1, [c, [6, -45]]); L('run', 1, [d, [-1, -35]]); L('pass', 1, [w, d]); L('shot', 2, [d, [-2.7, -53]]);
 } });
 PLANS.push({ key: 'ant_duvar_pasi', cat: 'Antrenman', name: 'Duvar pası ve şut', yas: 10, konu: 'Pas', note: '15 dakika: her taraftan 6 tekrar, sonra kulvar değiştir. Duvarın yoksa kenara bir arkadaş koy. Koçluk noktası: pası verir vermez hızlan, pas ile koşu tek hareket gibi olsun.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true });
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true });
   G('wall', -20, -25, { r: Math.PI / 2 }); G('wall', 20, -25, { r: Math.PI / 2 }); G('dummy', -8.4, -25); G('dummy', 8.4, -25); G('bag', -5.6, -14.2); G('bag', 5.6, -14.2);
   const a = P('a', 8, -8, -16), b = P('a', 10, 8, -16), c = P('a', 6, -8, -9), d = P('a', 7, 8, -9); B(-9.6, -17.2); B(9.6, -17.2);
   N('8 topu duvara verir, mankenin öbür yanından koşar, dönen topu alıp vurur.');
@@ -1533,7 +1558,7 @@ PLANS.push({ key: 'ant_duvar_pasi', cat: 'Antrenman', name: 'Duvar pası ve şut
   L('run', 1, [c, [4, -43], [26, -34], [27, -12], [8, -7]]); L('run', 1, [d, [-14, -36], [-27, -30], [-27, -10], [-8, -7]]); L('run', 1, [a, [-8, -16]]); L('run', 1, [b, [0, -18], [8, -16]]);
 } });
 PLANS.push({ key: 'ant_uclu_pas', cat: 'Antrenman', name: 'Üçüncü adam ve bitiriş', yas: 12, konu: 'Pas', note: '15-20 dakika: 8 tekrar, her ataktan sonra herkes bir sonraki role geçer. Önce mankenle, sonra savunmacıyla oyna. Koçluk noktası: üçüncü adam koşusuna top geri bırakılırken başla, pası bekleme.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; P('c', 1, 0, -50.5, { gk: true }); G('dummy', -1, -35); G('dummy', 14, -34); G('bag', -13.6, -4);
+  p.field.type = 'yarim'; p.style = 'top'; P('c', 1, 0, -50.5, { gk: true }); G('dummy', -1, -35); G('dummy', 14, -34); G('bag', -13.6, -4);
   const a = P('a', 6, -11, -9), b = P('a', 9, 1, -25), c = P('a', 8, 14, -11), d = P('a', 10, -11, -3); B(-9.6, -10.6);
   N('6 topu 9 numaraya oynar. 9 yüzü dönük gelen 8 numaraya bırakır, 6 koşuya başlar.');
   L('pass', 1, [a, b]); L('run', 2, [c, [10, -19]]); L('pass', 2, [b, c]); L('run', 2, [a, [-15, -25]]);
@@ -1546,8 +1571,8 @@ PLANS.push({ key: 'ant_uclu_pas', cat: 'Antrenman', name: 'Üçüncü adam ve bi
   N('10 kapalı, orta boş: 6 kendi etrafında döner, 9 topu ona atar ve 6 bitirir.');
   L('run', 1, [a, [6, -40]]); L('pass', 1, [b, a]); L('run', 1, [d, [-13, -39]]); L('run', 1, [D, [-9, -40]]); L('shot', 2, [a, [-2.6, -53]]);
 } });
-PLANS.push({ key: 'ant_rondo', cat: 'Antrenman', name: 'Top saklama 4v2', yas: 8, konu: 'Top saklama', note: '4 x 3 dakika, aralarda 1 dakika dinlen. Alanı 10x10 metre kur (çizim büyütülmüştür), usta gruplarda 8x8. İki savunmacının arasından geçen pas 2 puan. Koçluk noktası: top gelmeden etrafına bak, vücudunu açık tut.', fn: ({ P, B, G, L, Z, N, set, del, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; Z('rect', 0, -26, 24, 24, '#ffffff', { o: .14 }); const S = '#ffe600';
+PLANS.push({ key: 'ant_rondo', cat: 'Antrenman', name: 'Top saklama 4v2', yas: 8, konu: 'Top saklama', note: '4 x 3 dakika, aralarda 1 dakika dinlen. Alanı 10x10 metre kur (çizim büyütülmüştür), usta gruplarda 8x8. İki savunmacının arasından geçen pas 2 puan. Koçluk noktası: top gelmeden etrafına bak, vücudunu açık tut.', fn: ({ P, B, G, L, Z, N: N0, set, del, p }) => {
+  p.field.type = 'yarim'; p.style = 'top'; p.react = false; const N = s => N0(s, { react: false, dm: 1.3 }); Z('rect', 0, -26, 24, 24, '#ffffff', { o: .14 }); const S = '#ffe600';
   for (const x of [-12, 12]) for (const z of [-38, -14]) G('cap', x, z);
   G('bag', 21, -17); P('c', 1, 19, -19);
   const a = P('a', 2, 0, -38), b = P('a', 3, 12, -26), c = P('a', 4, 0, -14), d = P('a', 5, -12, -26), x = P('b', 6, -5, -25, { v: S }), y = P('b', 7, 5, -27, { v: S }); const t = B(-10.6, -27.4);
@@ -1566,7 +1591,7 @@ PLANS.push({ key: 'ant_rondo', cat: 'Antrenman', name: 'Top saklama 4v2', yas: 8
   L('pass', 1, [b, y]); L('run', 1, [a, [3, -32]]); L('run', 1, [x, [-3, -29]]); L('pass', 2, [y, d]); L('run', 2, [x, [-7.5, -27]]); L('run', 2, [a, [-2, -29]]);
 } });
 PLANS.push({ key: 'ant_hizli_hucum', cat: 'Antrenman', name: 'Hızlı hücum 3v2', yas: 12, konu: 'Geçiş', note: '15-20 dakika: 8-10 atak, her atak en çok 8 saniye. Ataktan sonra ikinci dalga başlar, savunma topu kazanırsa mini kaleye oynar. Koçluk noktası: savunmacıyı üstüne çek, pası ancak o sana gelince ver.', fn: ({ P, B, G, L, N, del, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const k = P('b', 1, 0, -50.5, { gk: true }), D = P('b', 4, -4, -31), E = P('b', 5, 5, -29), F = P('b', 6, 26, -4);
+  p.field.type = 'yarim'; p.style = 'top'; const k = P('b', 1, 0, -50.5, { gk: true }), D = P('b', 4, -4, -31), E = P('b', 5, 5, -29), F = P('b', 6, 26, -4);
   G('bag', -9, -3); G('mini', 17, -1.5, { r: Math.PI / 2 }); G('mini', -22, -1.5, { r: Math.PI / 2 });
   const a = P('a', 10, 0, -7), b = P('a', 7, 20, -11), c = P('a', 11, -20, -11), d = P('a', 8, -5, -3); const t = B(0, -9);
   N('10 ortadan sürer, 7 ve 11 geniş koşar. İki savunmacı dar kalıp geri çekilir.', { dm: 1.4 });
@@ -1612,7 +1637,7 @@ const ayak = (B, at, o, dx = .8, dz = -1.4) => { const q = at(o); return B(q[0] 
 const yansit = (n, a, b) => { const u = q => { const d = Math.hypot(q[0] - n[0], q[1] - n[1]); return [(q[0] - n[0]) / d, (q[1] - n[1]) / d]; }, p = u(a), q = u(b); return Math.atan2(-(p[0] + q[0]), p[1] + q[1]); };
 
 PLANS.push({ key: 'rondo', cat: 'Antrenman', name: 'Çift alan rondo', yas: 11, konu: 'Top saklama', note: 'Üç ayrı karede 3 dış oyuncu ve içteki joker, 2 savunmacıya karşı top saklar. 4 x 2 dakika, topu kaptıran içeri girer. Koçluk noktası: içteki joker top gelmeden önce omzunun üstünden baksın.', fn: ({ P, B, G, L, Z, N: N0, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p, 1.6);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p, 1.6);
   const R = [[-18, -38], [18, -38], [0, -14]].map(([x, z], i) => {
     Z('rect', x, z, 17, 17, '#ffffff', { o: .1 }); Z('rect', x, z, 8, 8, '#ffe94a', { o: .25 });
     for (const s of [-1, 1]) for (const t of [-1, 1]) G('cap', x + s * 8.5, z + t * 8.5);
@@ -1633,7 +1658,7 @@ PLANS.push({ key: 'rondo', cat: 'Antrenman', name: 'Çift alan rondo', yas: 11, 
 } });
 
 PLANS.push({ key: 'kare', cat: 'Antrenman', name: 'Pas karesi', yas: 9, konu: 'Pas', note: '24 metrelik karede 5 oyuncu, 3 x 4 dakika. Önce pas ver ve takip et, sonra ver-kaç, sonra ters yön. Koçluk noktası: topu açık vücutla, kaleye uzak ayağınla al ve pasın hemen ardından hareketlen.', fn: ({ P, B, G, L, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur';
+  p.field.type = 'yarim'; p.style = 'top';
   for (const x of [-15, 15]) for (const z of [-41, -9]) G('cone', x, z);
   const a = P('a', 2, -12, -13), b = P('a', 3, -12, -37), c = P('a', 4, 12, -37), d = P('a', 5, 12, -13), e = P('a', 6, -17, -13); B(-11.4, -14.6);
   N('Pas ver ve takip et: her oyuncu pas attığı köşeye koşar.');
@@ -1649,7 +1674,7 @@ PLANS.push({ key: 'kare', cat: 'Antrenman', name: 'Pas karesi', yas: 9, konu: 'P
 } });
 
 PLANS.push({ key: 'slalom', cat: 'Antrenman', name: 'Kapıdan geç ve vur', yas: 9, konu: 'Dripling', note: 'İki kulvarda üçer kapı, ortada top çantasıyla koç. Her oyuncu 6 tekrar, 15 dakika. Koçluk noktası: kapıya yaklaşırken küçük dokun, son kapıdan çıkınca başını kaldır ve köşeyi seç.', fn: ({ P, B, G, L, N: N0, del, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const Y = s => [[13 * s, -13], [18 * s, -20], [12 * s, -27]];
   for (const s of [1, -1]) { const q = [[15 * s, -6], ...Y(s), [7 * s, -34]]; for (let i = 1; i < 4; i++) G('gate', ...q[i], { r: Math.atan2(q[i + 1][1] - q[i - 1][1], q[i + 1][0] - q[i - 1][0]) }); }
   const k = P('b', 1, 0, -50.2, { gk: true }), c = P('c', 1, 0, -20), a = P('a', 9, 15, -6), b = P('a', 11, -15, -6), d = P('a', 7, 20, -3), e = P('a', 10, -20, -3); G('bag', 0, -16.5); const t1 = B(14.6, -7.7), t2 = B(-14.6, -7.7);
@@ -1665,7 +1690,7 @@ PLANS.push({ key: 'slalom', cat: 'Antrenman', name: 'Kapıdan geç ve vur', yas:
 } });
 
 PLANS.push({ key: 'bitirme', cat: 'Antrenman', name: 'Kenar ortası ve bitiriş', yas: 12, konu: 'Bitiricilik', note: 'Mankenler savunmacı yerine durur. Sağdan havadan orta, soldan yerden geri çıkarma. Her kanattan 8 tekrar, 20 dakika. Koçluk noktası: koşuya orta yapan başını kaldırınca başla, ön ve arka direği aynı anda doldur.', fn: ({ P, B, G, L, N: N0, del, at, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const k = P('b', 1, 0, -50.2, { gk: true }), a7 = P('a', 7, 27, -18), a8 = P('a', 8, 9, -13), a9 = P('a', 9, 1, -22), a11 = P('a', 11, -14, -22), a10 = P('a', 10, -7, -9), a3 = P('a', 3, -27, -18);
   G('dummy', 27, -29); G('dummy', -27, -29); G('dummy', 5, -41); G('dummy', -5, -41); G('bag', -4, -6); const t = B(10.4, -14);
   N('8 topu kanada açar, 7 mankeni çalımlayıp çizgiye iner. Forvetler ceza sahasına yaklaşır.');
@@ -1698,7 +1723,7 @@ PLANS.push({ key: 'parkur', cat: 'Antrenman', name: 'Kuvvet ve çeviklik parkuru
 } });
 
 PLANS.push({ key: 'yen_refleks', cat: 'Antrenman', name: 'Sektirmeli kaleci refleksi', yas: 11, konu: 'Kaleci', note: 'Koç topu açılı fileye vurur, kaleci yönü ancak sekince görür. 6 kurtarışlık seriler, kaleci değişerek 4 tur. Koçluk noktası: top fileye değdiği an ayakların yerde, eller önde ve dizler bükük olsun.', fn: ({ P, B, G, L, N: N0, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const C = [0, -32], K = [0, -50.2], nR = [10, -42], nL = [-10, -42];
   const k = P('b', 1, ...K, { gk: true }), k2 = P('b', 12, 15, -48, { gk: true, v: '#ffe600' }), c = P('c', 1, ...C), a = P('a', 9, 13, -33), b = P('a', 10, -13, -33);
   G('rbnet', ...nR, { r: yansit(nR, C, K) }); G('rbnet', ...nL, { r: yansit(nL, C, K) }); G('bag', 0, -28); G('bag', 16, -30); G('bag', -16, -30); G('cone', -5.5, -49); G('cone', 5.5, -49); B(.4, -33.7);
@@ -1715,7 +1740,7 @@ PLANS.push({ key: 'yen_refleks', cat: 'Antrenman', name: 'Sektirmeli kaleci refl
 } });
 
 PLANS.push({ key: 'yen_lastik', cat: 'Antrenman', name: 'Lastikle patla, sprint, şut', yas: 14, konu: 'Kondisyon', note: 'Lastik bele takılır, 8 metre dirençli koşudan sonra bırakılır ve sprint şutla biter. Kişi başı 6 tekrar, aralarda tam dinlenme. Koçluk noktası: gövde önde, kısa ve güçlü adımla it, lastik çıkınca adımı uzat.', fn: ({ P, G, L, N: N0, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const k = P('b', 1, 0, -50.2, { gk: true }), a = P('a', 9, 9, -9), b = P('a', 11, -9, -9), d = P('a', 7, 18, -6), e = P('a', 8, -18, -6), c = P('c', 1, 0, -23);
   G('band', 9, -5.5); G('band', -9, -5.5); G('gate', 9, -24, { r: -V }); G('gate', -9, -24, { r: -V }); G('bag', 0, -19);
   const cek = (o, s) => L('run', 1, [o, [9 * s, -17]]);
@@ -1732,7 +1757,7 @@ PLANS.push({ key: 'yen_lastik', cat: 'Antrenman', name: 'Lastikle patla, sprint,
 } });
 
 PLANS.push({ key: 'yen_baraj', cat: 'Antrenman', name: 'Hareketli barajla frikik', yas: 13, konu: 'Duran top', note: 'Tekerlekli baraj topa 9 metre uzağa çekilir, mankenler vuruşta sıçrar. Her vurucu iki taraftan 6 top. Koçluk noktası: destek ayağı topun yanında, topun altına ve yanına vur, vuruşu öne doğru bitir.', fn: ({ P, B, G, L, N: N0, del, set, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   const k = P('b', 1, 0, -50.2, { gk: true }), a10 = P('a', 10, -11, -23), a8 = P('a', 8, -4, -23), a7 = P('a', 7, 14, -24), a9 = P('a', 9, 11, -37);
   const w = G('mwall', -18, -38, { r: V }); G('bag', -11.5, -29.5); G('bag', 14, -30); const t = B(-7, -29);
   N('Baraj topa 9 metre uzağa kayar, kaleci açık kalan köşeyi tutar.');
@@ -1748,7 +1773,7 @@ PLANS.push({ key: 'yen_baraj', cat: 'Antrenman', name: 'Hareketli barajla frikik
 } });
 
 PLANS.push({ key: 'yen_baski', cat: 'Antrenman', name: '6\'ya 4 baskı ve geri kazanma', yas: 13, konu: 'Baskı', note: 'Kaleci ve 4 oyuncu çıkış yapar, 6 oyuncu önde basar. Top kazanılınca 8 saniyede şut, çıkan takım küçük kaleye atar. 5 x 3 dakika. Koçluk noktası: ilk koşu kavisli olsun, gölgenle pas yolunu kapat.', fn: ({ P, B, G, L, Z, N, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur';
+  p.field.type = 'yarim'; p.style = 'top';
   const k = P('b', 1, 0, -50, { gk: true }), b4 = P('b', 4, -8, -43), b5 = P('b', 5, 9, -43), b2 = P('b', 2, -24, -35), b6 = P('b', 6, 1, -31);
   const a9 = P('a', 9, 1, -38), a11 = P('a', 11, -14, -33), a7 = P('a', 7, 15, -34), a10 = P('a', 10, 6, -26), a8 = P('a', 8, -5, -23), a3 = P('a', 3, -20, -17);
   G('mini', 17, -2.5, { r: Math.PI }); G('mini', -17, -2.5, { r: Math.PI }); B(0, -48.4);
@@ -1765,7 +1790,7 @@ PLANS.push({ key: 'yen_baski', cat: 'Antrenman', name: '6\'ya 4 baskı ve geri k
 } });
 
 PLANS.push({ key: 'yen_kanat', cat: 'Antrenman', name: 'Kanat düellosu ve orta', yas: 12, konu: 'Dripling', note: 'Kanat koridorunda bire bir, ortada 2 forvet ve 2 stoper. Taraf değiştirerek 20 dakika, savunmacı topu kaparsa 1 puan alır. Koçluk noktası: savunmacının ağırlığı bir ayağa binince öbür tarafa patla.', fn: ({ P, B, G, L, Z, N: N0, del, at, p }) => {
-  p.field.type = 'yarim'; p.style = 'figur'; const N = sakin(N0, p);
+  p.field.type = 'yarim'; p.style = 'top'; const N = sakin(N0, p);
   Z('rect', 26, -31, 14, 30, '#ffe94a', { o: .16 }); Z('rect', -26, -31, 14, 30, '#7fe3ff', { o: .16 });
   const k = P('b', 1, 0, -50.2, { gk: true }), b3 = P('b', 3, 25, -34), b2 = P('b', 2, -25, -34), b4 = P('b', 4, 4, -37), b5 = P('b', 5, -7, -37);
   const a7 = P('a', 7, 26, -20), a11 = P('a', 11, -26, -20), a9 = P('a', 9, 4, -25), a10 = P('a', 10, -9, -25), a6 = P('a', 6, 2, -11); G('bag', 0, -7.5); const t = B(3.2, -12.3);
@@ -1781,6 +1806,154 @@ PLANS.push({ key: 'yen_kanat', cat: 'Antrenman', name: 'Kanat düellosu ve orta'
   N('İkinci deneme: 11 dışa bakıp içeri keser, savunmacı geç kalır, şut uzak köşeye gider.');
   L('run', 1, [a11, [-26, -20]]); L('pass', 1, [a6, a11]); L('run', 1, [b2, [-26.5, -27.5]]); L('drib', 2, [a11, [-28, -23.5], [-21, -28], [-13, -33]]); L('run', 2, [b2, [-29, -27.5], [-18.5, -33.5]]); L('run', 2, [a10, [-9.5, -43]]); L('shot', 3, [a11, [2.9, -53]]);
 } });
+}
+{
+const sakin = (N, p, dm = 1) => { p.react = false; return s => N(s, { react: false, dm }); };
+const yerine = (L, k, x = 0) => L('run', 1, [k, [x, -51.7], [x, -50.2]]);
+const kur = (key, name, yas, konu, note, fn) => PLANS.push({ key, cat: 'Antrenman', name, yas, konu, note, fn: c => { c.p.field.type = 'yarim'; c.p.style = 'top'; const N = sakin(c.N, c.p, 1.15); fn({ ...c, N }); } });
+
+kur('yni_rondo52', '5v2 rondo', 9, 'Top saklama', '7 oyuncu, 12x10 metre alan (çizim büyütülmüştür). 5 x 2 dakika, dıştakiler en çok iki dokunuş. Koçluk noktası: pas vermeden önce iki seçeneğin olsun.', ({ P, B, G, L, Z, N, set }) => {
+  Z('rect', 0, -26, 27, 23, '#ffffff', { o: .14 }); for (const x of [-13.5, 13.5]) for (const z of [-37.5, -14.5]) G('cap', x, z);
+  const a2 = P('a', 2, 0, -38), a3 = P('a', 3, 14, -30), a4 = P('a', 4, 9, -14), a5 = P('a', 5, -9, -14), a6 = P('a', 6, -14, -30), b7 = P('b', 7, -3, -27), b8 = P('b', 8, 4, -23); B(-9.8, -16);
+  N('Beş oyuncu dışarıda, iki savunmacı içeride. Topa yakın olan basar, diğeri arkasını kapatır.');
+  L('pass', 1, [a5, a6]); L('run', 1, [b7, [-9.5, -28.5]]); L('pass', 2, [a6, a2]); L('run', 2, [b7, [-4, -34]]); L('run', 2, [b8, [1, -28]]);
+  N('Kısa paslar savunmayı bir tarafa çeker, top öbür tarafa döner.');
+  L('pass', 1, [a2, a3]); L('run', 1, [b8, [9.5, -29]]); L('pass', 2, [a3, a4]); L('run', 2, [b8, [8.5, -19.5]]); L('run', 2, [b7, [0, -27]]);
+  N('İki savunmacının arası açıldı: 5 dik pası aradan geçirir. Bu pas 2 puan.');
+  L('pass', 1, [a4, a5]); L('run', 1, [b8, [-3, -17]]); L('run', 1, [b7, [-10, -26]]); L('pass', 2, [a5, a2]);
+  N('2 acele eder, 7 pasın yoluna girip topu kapar.');
+  L('run', 1, [b7, [-7, -34]]); L('pass', 1, [a2, b7]);
+  N('Rol değişimi: topu kapan 7 dışarı çıkar, kaptıran 2 içeri girer. Oyun durmaz.');
+  set(b7, { tm: 'a' }); set(a2, { tm: 'b' });
+  L('drib', 1, [b7, [-2, -38]]); L('run', 1, [a2, [3, -29]]); L('run', 1, [b8, [-2, -23]]); L('pass', 2, [b7, a3]);
+});
+
+kur('yni_ypas', 'Y pas çalışması', 9, 'Pas', '6 oyuncu, kollar 15 metre. Her tarafa 3 dakika, 4 tur. Herkes attığı pasın peşinden gider. Koçluk noktası: pasın hızı arkadaşının ilk dokunuşunu kolaylaştırsın.', ({ P, B, G, L, N }) => {
+  for (const [x, z] of [[0, -9.5], [0, -24], [-17, -40], [17, -40]]) G('cone', x, z);
+  const a2 = P('a', 2, 0, -6.5), a3 = P('a', 3, 0, -2), a4 = P('a', 4, 0, -21), a5 = P('a', 5, -14, -37), a6 = P('a', 6, 14, -37), a7 = P('a', 7, 5, -2); B(1, -8.2);
+  N('2 dikine oynar, 4 tek dokunuşla geri bırakır, 2 çapraz pasla sol uçtaki 5 numarayı bulur.');
+  L('pass', 1, [a2, a4]); L('run', 2, [a2, [-2, -12]]); L('pass', 2, [a4, a2]); L('pass', 3, [a2, a5]);
+  N('Herkes pasını takip eder: 2 ortaya, 4 uca geçer. 5 topu dışarıdan sürüp başa getirir.');
+  L('drib', 1, [a5, [-20, -22], [-7, -5]]); L('run', 1, [a2, [0, -21]]); L('run', 1, [a4, [-14, -37]]); L('run', 1, [a3, [0, -6.5]]); L('pass', 2, [a5, a3]);
+  N('Aynı düzen sağa: 3 dikine, 2 geri bırakır, 3 sağ uçtaki 6 numaraya açar.');
+  L('pass', 1, [a3, a2]); L('run', 2, [a3, [2, -12]]); L('pass', 2, [a2, a3]); L('pass', 3, [a3, a6]);
+  N('Yine yer değişimi: 3 ortaya, 2 sağ uca. 6 topu sürerek 7 numaraya getirir.');
+  L('drib', 1, [a6, [20, -22], [7.5, -8]]); L('run', 1, [a3, [0, -21]]); L('run', 1, [a2, [14, -37]]); L('run', 1, [a7, [0, -6.5]]); L('pass', 2, [a6, a7]);
+  N('Zor sürüm: uçtaki oyuncu topu üçüncü adama bırakır. 7, 3, 7, 4 ve koşan 3.');
+  L('pass', 1, [a7, a3]); L('run', 2, [a7, [-2, -12]]); L('pass', 2, [a3, a7]); L('pass', 3, [a7, a4]); L('run', 4, [a3, [-5, -33]]); L('pass', 4, [a4, a3]);
+});
+
+kur('yni_44j', '4v4 ve 3 joker', 12, 'Top saklama', '11 oyuncu, 30x25 metre. 4 x 3 dakika. Topu alan takım jokerlerle 7 kişi olur, 6 pas 1 puan. Koçluk noktası: topu alınca önce ortadaki jokere bak, sonra uzak kenarı gör.', ({ P, B, G, L, Z, N }) => {
+  Z('rect', 0, -26, 38, 30, '#ffffff', { o: .12 }); for (const x of [-19, 19]) for (const z of [-41, -11]) G('cap', x, z);
+  const a2 = P('a', 2, -9, -36), a3 = P('a', 3, 9, -35), a4 = P('a', 4, 10, -17), a5 = P('a', 5, -9, -16), b6 = P('b', 6, -4, -32), b7 = P('b', 7, 5, -31), b8 = P('b', 8, 5.5, -21), b9 = P('b', 9, -4.5, -20), c1 = P('c', 1, -20.5, -26), c2 = P('c', 2, 20.5, -26), c3 = P('c', 3, 0, -26); B(-9.6, -18);
+  N('Beyaz takım iki kenar ve bir orta jokerle 7 kişi oynar. 5 kenarı kullanır, 9 baskıya çıkar.');
+  L('run', 1, [b9, [-8, -20.5]]); L('pass', 1, [a5, c1]); L('pass', 2, [c1, a2]); L('run', 2, [b6, [-7, -32]]);
+  N('Baskı sola toplandı. 2 ortadaki jokere verir, joker dönüp sağdaki 4 numarayı bulur.');
+  L('pass', 1, [a2, c3]); L('run', 1, [b7, [3, -29.5]]); L('pass', 2, [c3, a4]); L('run', 2, [b8, [8, -20.5]]);
+  N('Sağ kenar da oyunda: 4 jokere, joker yukarı çıkan 3 numaraya oynar.');
+  L('pass', 1, [a4, c2]); L('run', 2, [a3, [13, -37]]); L('pass', 2, [c2, a3]); L('run', 2, [b7, [9.5, -33]]); L('run', 2, [b6, [-3, -32]]);
+  N('3 zor pası seçer: 6 yatay topu okur, araya girip kazanır.');
+  L('run', 1, [b6, [1.5, -36.5]]); L('pass', 1, [a3, b6]);
+  N('Top kırmızıda: jokerler hemen onlarla oynar. Beyaz takım en yakından baskıya başlar.');
+  L('run', 1, [a2, [-3.5, -34]]); L('pass', 1, [b6, c3]); L('run', 2, [b9, [-9, -21.5]]); L('pass', 2, [c3, b9]); L('run', 2, [a5, [-9, -17]]); L('run', 2, [a4, [4, -17]]);
+});
+
+kur('yni_2v1', '2v1 bitiriş', 10, 'Hücum', '5 oyuncu ve kaleci. 15 dakika, her ikili 6 atak yapar, atak en çok 6 saniye. Koçluk noktası: topu savunmacının üstüne sür, o sana gelince ver.', ({ P, B, G, L, N, del }) => {
+  const k = P('b', 1, 0, -50.2, { gk: true }), d = P('b', 4, 0, -34), a9 = P('a', 9, -7, -14), a10 = P('a', 10, 7, -14), a7 = P('a', 7, -7, -5), a8 = P('a', 8, 7, -5), t = B(6.6, -15.8);
+  N('10 topu savunmacının üstüne sürer, 9 aynı hizada ve geniş koşar.');
+  L('drib', 1, [a10, [4.5, -26]]); L('run', 1, [a9, [-8, -27]]); L('run', 1, [d, [2, -32]]);
+  N('Savunmacı topa çıktı: 10 tam o anda 9 numaranın önüne verir, 9 tek dokunuşla bitirir.');
+  L('run', 1, [d, [3.4, -30]]); L('run', 1, [a9, [-5, -38]]); L('pass', 1, [a10, a9]); L('shot', 2, [a9, [2.7, -53]]);
+  N('Vuranlar dışarıdan döner. 8 yeni topla, 7 onun yanında başlangıca çıkar.');
+  del(t); B(6.6, -6.8); yerine(L, k); L('run', 1, [d, [0, -34]]); L('drib', 1, [a8, [7, -14]]); L('run', 1, [a7, [-7, -14]]); L('run', 1, [a9, [-18, -34], [-18, -8], [-7, -5]]); L('run', 1, [a10, [18, -24], [18, -8], [7, -5]]);
+  N('Bu kez savunmacı pas yolunda kalır ve topa çıkmaz.');
+  L('drib', 1, [a8, [5, -27]]); L('run', 1, [a7, [-8, -28]]); L('run', 1, [d, [-2, -33.5]]);
+  N('Yol açık: 8 pas vermeden kaleye sürer ve uzak köşeye kendisi vurur.');
+  L('drib', 1, [a8, [5, -38]]); L('run', 1, [a7, [-7, -38]]); L('run', 1, [d, [.5, -39]]); L('shot', 2, [a8, [-2.7, -53]]);
+});
+
+kur('yni_orta', 'Orta ve ceza sahası koşuları', 13, 'Hücum', '6 hücumcu, 2 stoper ve kaleci. 20 dakika, iki kanattan 6 tekrar. Koçluk noktası: üç koşu üç ayrı yere yapılsın: ön direk, arka direk, penaltı noktası.', ({ P, B, L, Z, N, del, at }) => {
+  const k = P('b', 1, 0, -50.2, { gk: true }), b4 = P('b', 4, 5, -37), b5 = P('b', 5, -5, -37), a7 = P('a', 7, 25, -21), a2 = P('a', 2, 24, -8), a8 = P('a', 8, 7, -12), a9 = P('a', 9, 4, -27), a10 = P('a', 10, -4, -20), a11 = P('a', 11, -16, -27), t = B(8.7, -12.8);
+  N('8 topu sağ kanada açar. 7 içeri sürer, arkasından 2 bindirme koşusuna başlar.');
+  L('pass', 1, [a8, a7]); L('drib', 2, [a7, [20, -27]]); L('run', 2, [a2, [30, -24], [30, -31]]);
+  N('2 boş kalan çizgide topu alır. 9, 10 ve 11 ceza sahasının önünde ağırlaşıp bekler.');
+  L('run', 1, [a2, [29, -42]]); L('pass', 1, [a7, a2]); L('run', 1, [a9, [7, -33]]); L('run', 1, [a10, [-1, -30]]); L('run', 1, [a11, [-12, -35]]); L('run', 1, [b4, [5.5, -41]]); L('run', 1, [b5, [-3, -41]]);
+  N('Üç koşu birden: 9 ön direğe, 10 penaltı noktasına, 11 arka direğe. Orta arka direkte 11 ile buluşur.');
+  L('run', 1, [a9, [5.5, -46.5]]); L('run', 1, [a10, [0, -39]]); L('run', 1, [a11, [-6.5, -46]]); L('run', 1, [b4, [3, -46]]); L('run', 1, [b5, [-2, -44]]); L('pass', 1, [a2, a11], { air: true }); L('shot', 2, [a11, [2.6, -53]]);
+  N('İkinci top: savunma kaleye gömülünce 2 topu yerden geriye çıkarır, 10 gelişine vurur.');
+  del(t); { const e = at(a2); B(e[0] - 1.6, e[1] - .8); } yerine(L, k); L('run', 1, [b4, [3.5, -47]]); L('run', 1, [b5, [-3, -47]]); L('run', 1, [a10, [2, -36]]); L('pass', 1, [a2, a10]); L('shot', 2, [a10, [-2.7, -53]]);
+});
+
+kur('yni_33', '3v3 geçiş oyunu', 12, 'Geçiş', '6 oyuncu ve kaleci. 6 x 2 dakika. Beyaz büyük kaleye, kırmızı topu kazanınca iki küçük kaleye oynar. Koçluk noktası: top kaybında ilk üç saniye en yakındaki basar.', ({ P, B, G, L, N }) => {
+  P('b', 1, 0, -50.2, { gk: true }); G('mini', 14, -2.5, { r: Math.PI }); G('mini', -14, -2.5, { r: Math.PI });
+  const a9 = P('a', 9, 0, -19), a7 = P('a', 7, 14, -23), a11 = P('a', 11, -14, -23), b4 = P('b', 4, 0, -33), b5 = P('b', 5, 9, -36), b3 = P('b', 3, -9, -36); B(.4, -20.9);
+  N('Beyaz atak yapar: 9 ortadan sürer, 7 ve 11 sahayı genişletir. Kırmızı dar kalır.');
+  L('drib', 1, [a9, [2, -26]]); L('run', 1, [a7, [16, -33]]); L('run', 1, [a11, [-15, -32]]); L('run', 1, [b4, [1.5, -31.5]]); L('run', 1, [b5, [9.5, -35]]);
+  N('7 topu alır ama içeri oynadığı pası 4 okur ve kazanır. Geçiş anı başladı.');
+  L('pass', 1, [a9, a7]); L('run', 1, [b5, [12.5, -34.5]]); L('run', 2, [b4, [6, -31]]); L('pass', 2, [a7, b4]);
+  N('Kırmızı ileri kaçar: 4 ilk pası sola, koşan 3 numaraya verir. 9 hemen geri koşar.');
+  L('run', 1, [b3, [-12, -21]]); L('pass', 1, [b4, b3]); L('run', 1, [a9, [-4, -23]]); L('run', 1, [b5, [13, -20]]); L('run', 1, [a7, [12, -27]]);
+  N('9 topun önünü kapatır. 3 ters kenarı görür, 5 küçük kaleye bitirir.');
+  L('drib', 1, [b3, [-10, -15]]); L('run', 1, [a9, [-7, -13]]); L('run', 1, [a11, [-14, -20]]); L('run', 2, [b5, [12, -9.5]]); L('pass', 2, [b3, b5]); L('shot', 3, [b5, [14, -2.8]]);
+});
+
+kur('yni_1v1', '1v1 savunma', 10, 'Savunma', '4 oyuncu, kaleci ve koç. 15 dakika, her savunmacı 8 tekrar. Topu kazanan koça oynarsa 1 puan. Koçluk noktası: hızlı yaklaş, son iki metrede yavaşla.', ({ P, B, G, L, N }) => {
+  P('b', 1, 0, -50.2, { gk: true }); const b4 = P('b', 4, 0, -34), b5 = P('b', 5, 9, -40), a7 = P('a', 7, 0, -15), a11 = P('a', 11, -7, -5), c = P('c', 1, 15, -8); G('bag', 19, -6); B(13.4, -9);
+  N('Koç topu 7 numaraya atar. Pas yoldayken 4 en hızlı koşusuyla yaklaşır.');
+  L('pass', 1, [c, a7]); L('run', 1, [b4, [1, -22.5]]);
+  N('Son metrelerde yavaşlar, yan durur ve içeriyi kapatır. 7 kenara gitmek zorunda kalır.');
+  L('drib', 1, [a7, [-7, -22]]); L('run', 1, [b4, [-3.5, -26]]);
+  N('4 acele etmez: bir kol mesafesinde geri çekilir, topla kale arasında kalır.');
+  L('drib', 1, [a7, [-11, -31]]); L('run', 1, [b4, [-7.5, -34.5]]);
+  N('7 topu ayağından açtığı an 4 araya girer, topu kazanır ve koça oynar.');
+  L('drib', 1, [a7, [-10, -36]]); L('run', 1, [b4, [-9.5, -39.8]]); L('pass', 2, [b4, c]);
+  N('Sıra yeni ikilide: 11 ile 5 yerini alır, 7 ile 4 dışarıdan yürüyerek döner.');
+  L('run', 1, [a7, [-20, -30], [-20, -8], [-7, -5]]); L('run', 1, [a11, [0, -15]]); L('run', 1, [b5, [0, -34]]); L('run', 1, [b4, [1, -44], [9, -40]]);
+});
+
+kur('yni_kayma', 'Dörtlü savunma kayması', 13, 'Savunma', '4 savunmacı, 4 pasör. 4 x 3 dakika. Önce yürüyerek, sonra maç hızında. Koçluk noktası: top yoldayken kay, top ayağa gelince yerinde ol.', ({ P, B, L, K, N }) => {
+  P('b', 1, 0, -49.5, { gk: true }); const d2 = P('b', 2, -15, -35), d5 = P('b', 5, -5, -37), d4 = P('b', 4, 5, -37), d3 = P('b', 3, 15, -35), a2 = P('a', 2, 27, -23), a6 = P('a', 6, 9, -18), a8 = P('a', 8, -9, -18), a3 = P('a', 3, -27, -23); K([d2, d5, d4, d3], '#ffe94a', { w: .5 }); B(9.6, -19.8);
+  const git = (n, l) => [d2, d5, d4, d3].forEach((o, i) => L('run', n, [o, l[i]]));
+  N('Top sağ kanada gider. Bek topa çıkar, diğer üçü arkasını kapatmak için birlikte kayar.');
+  L('pass', 1, [a6, a2]); git(1, [[-5, -35], [4, -36], [13, -34], [22.5, -28]]);
+  N('Top ortaya döner. 4 öne çıkar, yanındakiler bir adım geride üçgen kurar.');
+  L('pass', 1, [a2, a6]); git(1, [[-9, -34], [1, -34.5], [8.5, -28], [16, -33.5]]);
+  N('Top hızla sola taşınır: dörtlü pas yoldayken kayar, sol tarafta aynı şekli kurar.');
+  L('pass', 1, [a6, a8]); git(1, [[-15, -33], [-8.5, -28.5], [-1, -34.5], [9, -34]]); L('pass', 2, [a8, a3]); git(2, [[-22.5, -28], [-13, -34], [-4, -36], [5, -35]]);
+  N('Rakip geri oynar: baskı yok demektir, dörtlü hep birlikte öne çıkıp alanı daraltır.');
+  L('pass', 1, [a3, a8]); git(1, [[-15, -28], [-6, -28], [3, -28], [12, -28]]);
+  N('8 başını kaldırıp ileri bakar: arkaya top gelebilir, dörtlü aynı anda geri çekilir.');
+  L('drib', 1, [a8, [-7, -22]]); git(1, [[-13, -36], [-5, -37.5], [4, -37.5], [12, -36]]);
+});
+
+kur('yni_cikis', 'Kaleciden oyun kurma', 13, 'Taktik', 'Kaleci ve 7 oyuncu, önde basan 4 rakip. 5 x 3 dakika. İki küçük kaleden birine gol atan kazanır. Koçluk noktası: baskı nereden geliyorsa top öbür taraftan çıksın.', ({ P, B, G, L, N }) => {
+  G('mini', 14, -2.5, { r: Math.PI }); G('mini', -14, -2.5, { r: Math.PI });
+  const k = P('a', 1, 0, -50, { gk: true }), a4 = P('a', 4, -11, -45), a5 = P('a', 5, 11, -45), a2 = P('a', 2, 28, -35), a3 = P('a', 3, -28, -35), a6 = P('a', 6, 0, -33), a8 = P('a', 8, 10, -20), a10 = P('a', 10, -12, -19), b9 = P('b', 9, 1.5, -41), b11 = P('b', 11, 16, -34), b7 = P('b', 7, -16, -34), b10 = P('b', 10, 3, -29); B(0, -48.2);
+  N('Stoperler açılır, kaleci 5 numarayla başlar. Rakip 9 kavisli koşuyla basar.');
+  L('pass', 1, [k, a5]); L('run', 1, [b9, [6.5, -43]]); L('run', 1, [b11, [19, -37]]); L('run', 1, [a6, [4, -34]]);
+  N('Sağ taraf kapalı: 5 kaleciye döner, kaleci topu hemen boştaki 4 numaraya çevirir.');
+  L('pass', 1, [a5, k]); L('pass', 2, [k, a4]); L('run', 2, [b9, [-3.5, -43.5]]); L('run', 2, [b7, [-13.5, -39.5]]);
+  N('7 topa çıkınca arkasında 3 boş kalır. 4 topu çizgideki 3 numaraya açar.');
+  L('pass', 1, [a4, a3]); L('run', 1, [a10, [-17, -24]]); L('run', 1, [b10, [-6, -30]]); L('run', 1, [a6, [0, -28]]);
+  N('Üçüncü adam: 3 dikine 10 numaraya oynar, 10 yüzü dönük koşan 6 numaraya bırakır.');
+  L('pass', 1, [a3, a10]); L('run', 2, [a6, [-4, -20]]); L('pass', 2, [a10, a6]); L('run', 2, [b10, [-8, -25]]);
+  N('Baskı geride kaldı: 6 topu 8 numaranın koşusuna atar, 8 küçük kaleye bitirir.');
+  L('run', 1, [a8, [12, -10.5]]); L('pass', 1, [a6, a8]); L('run', 1, [b10, [-2, -18]]); L('shot', 2, [a8, [14, -2.8]]);
+});
+
+kur('yni_kaleci', 'Kaleci ayak çalışması', 10, 'Kaleci', '1 kaleci, 1 koç, 2 oyuncu. 4 seri x 6 tekrar, seriler arasında 1 dakika dinlen. Koçluk noktası: ayaklar birbirine çarpmasın, şut anında iki ayak da yerde olsun.', ({ P, B, G, L, N, del, at }) => {
+  const k = P('b', 1, -6, -46.5, { gk: true }), c = P('c', 1, 0, -33), a7 = P('a', 7, 25, -40), a9 = P('a', 9, -11, -33); for (const x of [-4, -1.3, 1.4, 4.1]) G('cone', x, -46.5); G('bag', 3.5, -29.5); const t = B(.3, -34.7);
+  N('Kaleci hunilerin arasından kısa ve hızlı adımlarla geçer, başı hep topta.');
+  L('run', 1, [k, [-2.6, -44.8], [0, -48.2], [2.8, -44.8], [6, -47.5]]);
+  N('Son huniden kalenin ortasına kayar, durur ve koçun yerden vurduğu topu tutar.');
+  L('run', 1, [k, [2.5, -49.5], [0, -49.8]]); L('pass', 2, [c, k]); L('pass', 3, [k, c]);
+  N('Yan adım ve uzanma: kaleci açıyı kapatır, 9 numaranın uzak köşe şutuna uçar.');
+  L('pass', 1, [c, a9]); L('run', 1, [k, [-1.2, -49.6]]); L('shot', 2, [a9, [2.4, -49.8]]);
+  N('Yüksek top: 7 ortalar, kaleci çapraz adımla çıkar ve topu en yüksek noktada alır.');
+  del(t); { const e = at(a7); B(e[0] - 1.6, e[1] - .8); } L('run', 1, [k, [2.5, -47.6]]); L('pass', 1, [a7, k], { air: true });
+  N('Topu alan kaleci oyunu hemen başlatır: koçu görür, sonra yeni tur için hunilere döner.');
+  L('pass', 1, [k, c]); L('run', 2, [k, [4, -49.2], [-5, -49.6], [-6.5, -46.5]]);
+});
 }
 // Rakibe karşı planlar: a yukarı hücum eder, b rakip.
 (()=>{
@@ -2196,7 +2369,48 @@ window.DRILL = {
   yen_lastik: [15, 'Hafif lastik kullan, mesafeyi 5 metre yap.', 'Lastik çıkınca yön değiştirt, sonra şut.'],
   yen_baraj: [15, 'Barajı iki mankene indir, 18 metreden vur.', 'Kaleci ekle, vuruş yerini her topta değiştir.'],
   yen_baski: [18, 'Çıkan takıma bir oyuncu fazla ver.', 'Topu geri kazanma süresini 5 saniyeye indir.'],
-  yen_kanat: [20, 'Savunmacı 2 metre geriden başlasın.', 'Kanada ikinci savunmacı ekle, süre 5 saniye.']
+  yen_kanat: [20, 'Savunmacı 2 metre geriden başlasın.', 'Kanada ikinci savunmacı ekle, süre 5 saniye.'],
+  yni_rondo52: [12, 'Alanı 15x12 metre yap, dokunuş serbest olsun.', 'Dıştakiler tek dokunuş oynasın.'],
+  yni_ypas: [12, 'Topu durdurarak oyna, kolları 10 metreye indir.', 'İki topla, iki taraf aynı anda başlasın.'],
+  yni_44j: [15, 'Alanı 35x30 metre yap.', 'Jokerler tek dokunuş oynasın.'],
+  yni_2v1: [15, 'Savunmacı yürüyerek savunsun.', 'Geriden ikinci bir savunmacı kovalasın.'],
+  yni_orta: [20, 'Savunmacılar yalnız yerinde dursun.', 'Üçüncü savunmacı ekle, orta ilk dokunuşta gelsin.'],
+  yni_33: [15, 'Topu kaybeden takım üç saniye beklesin.', 'Kazanan takım 6 saniyede gol atsın.'],
+  yni_1v1: [15, 'Hücumcu yalnız bir yöne gitsin.', 'Hücumcu hızlanarak başlasın, alan genişlesin.'],
+  yni_kayma: [12, 'Topu elle taşı, dörtlü yürüyerek kaysın.', 'İki forvet ekle, araya koşu yapsınlar.'],
+  yni_cikis: [18, 'Baskı yapan rakibi ikiye indir.', 'Beşinci rakibi ekle, 10 saniye sınırı koy.'],
+  yni_kaleci: [15, 'Hunileri azalt, topu elle at.', 'Şutu huniler biter bitmez vur.']
+};
+// Her çalışmanın amacı ve antrenörün dikkat edeceği noktalar
+window.AMAC = {
+  ant_isinma: ['Vücudu ısıtmak, ayakları hızlandırmak.', 'Merdivende topuk yere değmesin', 'Engelden sonra dengeyi bul, sonra hızlan'],
+  ant_slalom_sut: ['Topu hızlı sürüp dengeli şut atmak.', 'Direkten sonra topu bir adım önüne aç', 'Destek ayağın topun yanında olsun'],
+  ant_engel_bitiris: ['Sıçrama ve sprintten sonra sakin bitirmek.', 'Koşunu topun geliş hızına göre ayarla', 'Vurmadan önce kaleciye bir kez bak'],
+  ant_duvar_pasi: ['Ver-kaç ile savunmacıyı geçmek.', 'Pası arkadaşının ön ayağına at', 'Şutu ikinci dokunuşta çek'],
+  ant_uclu_pas: ['Üçüncü oyuncunun koşusunu bulmak.', 'Forvet topa gelirken omzunun üstünden baksın', 'Bırakılan pas yumuşak olsun'],
+  ant_rondo: ['Baskı altında topu saklamak.', 'Pastan sonra yerinde durma, açı ver', 'Savunmacılar aynı çizgide kalmasın'],
+  ant_hizli_hucum: ['Sayı üstünlüğünü çabuk kullanmak.', 'Kanatlar geniş kalsın', 'Son pas koşunun önüne gitsin'],
+  ant_kuvvet: ['Bacak, gövde ve denge kuvvetini artırmak.', 'Sırt düz kalsın', 'Yorulunca hız değil teknik önemli'],
+  rondo: ['Dar alanda jokeri bulmak.', 'Pası iki savunmacının arasından ara', 'Topu kaptırınca hemen bas'],
+  kare: ['Temiz pas ve pastan sonra hareket.', 'Topu almadan önce huniden uzaklaş', 'Pasın sertliği hep aynı olsun'],
+  slalom: ['Yön değiştirerek sürüp şut atmak.', 'İki ayağını da kullan', 'Kaleci ikinci şut için çabuk kalksın'],
+  bitirme: ['Ortayı doğru koşuyla gole çevirmek.', 'Orta yapmadan önce başını kaldır', 'Koşuya yavaş başla, sonda hızlan'],
+  parkur: ['Kuvvet ve çevikliği birlikte çalışmak.', 'Kutudan inerken sessiz in', 'Kızakta gövden öne eğik kalsın'],
+  yen_refleks: ['Kalecinin tepki hızını artırmak.', 'Topu izle, erken yatma', 'Kurtarıştan sonra hemen ayağa kalk'],
+  yen_lastik: ['İlk adımların gücünü artırmak.', 'Kollarını güçlü kullan', 'Şut öncesi son adımı uzat'],
+  yen_baraj: ['Farklı mesafe ve açıdan frikik atmak.', 'Koşuyu her vuruşta aynı yap', 'Dönen top için bir oyuncu hazır beklesin'],
+  yen_baski: ['Önde basıp topu kaleye yakın kazanmak.', 'Herkes aynı anda çıksın', 'Topu alınca ilk bakış kaleye'],
+  yen_kanat: ['Bire birde adam geçip orta yapmak.', 'Savunmacıya hızlı git, çalımda yavaşlama', 'Forvetler ortayı durarak beklemesin'],
+  yni_rondo52: ['Sayı üstünken topu sakin çevirmek.', 'Vücudun iki pas yolunu da görsün', 'İlk dokunuş baskının tersine gitsin'],
+  yni_ypas: ['Pas, geri bırakma ve üçüncü adam koşusu.', 'Orta oyuncu topa bir adım gelsin', 'Çapraz pas uçtaki oyuncunun önüne gitsin'],
+  yni_44j: ['Topa sahipken alanı büyütmek, kaybedince küçültmek.', 'Kenardaki joker hep açık kalsın', 'Top kaybında üç saniye birlikte bas'],
+  yni_2v1: ['İkiye bir durumda doğru kararı vermek.', 'Topsuz oyuncu ofsayta düşmesin', 'Savunmacı çıkmazsa kendin bitir'],
+  yni_orta: ['Bindirme koşusu ve ceza sahasını doldurmak.', 'Orta yapan başını kaldırınca koş', 'Biri hep ceza yayında beklesin'],
+  yni_33: ['Top kaybı ve kazanımında çabuk düşünmek.', 'Topu kazanınca ilk pas ileri olsun', 'Topsuz ikili geriye tam hızla koşsun'],
+  yni_1v1: ['Hücumcuyu yavaşlatıp kenara itmek.', 'Yan dur, iki ayağın aynı çizgide olmasın', 'Topa bak, hücumcunun ayaklarına değil'],
+  yni_kayma: ['Dört savunmacının tek parça hareket etmesi.', 'Aradaki mesafe 8-10 metreyi geçmesin', 'Topa çıkanın arkasını yanındaki kapatsın'],
+  yni_cikis: ['Önde baskıyı pasla geçmek.', 'Kaleci hep pas seçeneği olsun', 'Orta saha topu yan durarak alsın'],
+  yni_kaleci: ['Kalecinin kaleyi çabuk ve dengeli kapatması.', 'Eller hep dizlerin önünde olsun', 'Yüksek topta diz öne gelsin, kendini korusun']
 };
 </script>
 <script>/* Uygulama: veri, etkileşim, paneller, dışa aktarma */
@@ -2249,7 +2463,7 @@ function drill(fn) {
   fn({ P: (tm, n, x, z, q) => add({ id: id('i'), t: 'p', tm, n, x, z, ...q }), B: (x, z) => add({ id: id('i'), t: 'ball', x, z }), G: (k, x, z, q) => add({ id: id('i'), t: 'g', k, x, z, ...q }),
     L: (k, n, pts, q) => { let e0, e1; const run = k === 'run' || k === 'drib', R = pts.map((v, j) => Array.isArray(v) ? v : !j ? [...(e0 ||= after(n - 1))[v.id]] : [...(e1 ||= after(run ? n - 1 : n))[v.id]]); f.lines.push({ id: id('l'), k, n, pts: R, ...q }); },
     K: (ids, c, q) => f.links.push({ id: id('k'), ids: ids.map(i => i.id), c, ...q }), Z: (sh, x, z, w, h, c, q) => add({ id: id('i'), t: 'zone', sh, x, z, w, h, c, ...q }), N, at,
-    mv: (i, x, z) => { const q = me(i); q.x = x; q.z = z; }, set: (i, q) => Object.assign(me(i), q), del: (...L) => { const D = L.map(i => i.id); f.items = f.items.filter(i => !D.includes(i.id)); f.links = f.links.filter(k => !k.ids.some(i => D.includes(i))); }, unlink: () => { f.links = []; }, p }); return p;
+    mv: (i, x, z) => { const q = me(i); q.x = x; q.z = z; }, set: (i, q) => Object.assign(me(i), q), del: (...L) => { const D = L.map(i => i.id); f.items = f.items.filter(i => !D.includes(i.id)); f.links = f.links.filter(k => !k.ids.some(i => D.includes(i))); }, unlink: () => { f.links = []; }, p }); p.tp = 1; return p;
 }
 const T4 = (P, tm, L) => L.forEach(q => P(tm, ...q));
 const TPL = {
@@ -2308,7 +2522,7 @@ const GAP = 0, tempo = () => pr.style === 'figur' ? 1.11 : 1.295; // sahneler se
 const fresh = i => { const O = pr.frames[i - 1], f = pr.frames[i], n = (a, b) => a.some(q => !b.some(z => z.id === q.id)), z = F => F.items.filter(q => q.t === 'zone' || q.t === 'text'); return !!O && (n(f.links, O.links) || n(z(f), z(O))); };
 // Ortak ritim: ok çizilmemiş sahne 1,6-2,2 sn yürür, yeni çizim varsa önce .8 sn bekler; oklu sahne beklemeden akar, kısaysa en çok 1,5 kat yavaşlar
 const acts = f => f.lines.some(l => MOVES.includes(l.k));
-const pace = (f, c) => { const d = c.dur / tempo(), m = f.dm || 1, b = !acts(f) && c.dur <= 2.6 ? Math.min(2.2, 1.4 + .4 * d) : Math.max(d, Math.min(1.6, d * 1.5)); return f.da ? Math.max(d * m, acts(f) ? Math.min(1.6, d * m * 1.5) : b) : b * m; }; // da: hazır taktiğin kendi süresi
+const pace = (f, c) => { const d = c.dur / tempo(), m = f.dm || 1, u = pr.tp ? 2.2 : 1.5, b = !acts(f) && c.dur <= 2.6 ? Math.min(2.2, 1.4 + .4 * d) : Math.max(d, Math.min(1.6, d * u)); return f.da ? Math.max(d * m, acts(f) ? Math.min(1.6, d * m * u) : b) : b * m; }; // da: hazır taktiğin kendi süresi
 const hold = (i, d, f) => !fresh(i) || d && acts(f) ? 0 : (d ? .8 : 2) * (f.dm || 1);
 function timeline(flat) { tl = []; let t = 0, v0 = null; pr.frames.forEach((f, i) => { const c = S.compile(f, pr.frames[i + 1], pr.field, { v0 }); v0 = null; if (!flat && !(pr.frames[i + 1] && hold(i + 1, 1, pr.frames[i + 1]))) { v0 = {}; for (const k in c.edge) if (c.edge[k].b?.fix) v0[k] = c.edge[k].b.v; } if (pr.frames[i + 1] || c.moves) { const d = pace(f, c), h = flat ? 0 : hold(i, d, f); t += h; tl.push({ i, c, t, d, h }); t += d + GAP; } else if (i && fresh(i)) { const h = flat ? 0 : hold(i, 0, f); t += h; tl.push({ i, c, t, d: .01, h, end: 1 }); t += .01 + GAP; } }); if (!flat) S.flow(tl); return tl.total = Math.max(0, t - GAP); }
 // Alan, yazı ve vurgu sahne değişince birden belirmez, yumuşakça açılıp kapanır; anlatımda oklar hep tam çizilidir
@@ -2332,7 +2546,7 @@ function loop(now) {
   if (playing) { T0 += Math.min(.1, (now - loop.last) / 1000) * +$('speed').value; loop.last = now; if (T0 >= tl.total + 1.2) { if (looping && playing !== 'demo') { T0 = 0; loop.f = -1; } else { stop(); return; } } view = stateT(Math.min(T0, tl.total)); if (view.frame !== loop.f) { loop.f = view.frame; [...$('frames').children].forEach((b, i) => b.classList.toggle('on', i === view.frame)); cap(); } $('scrub').value = T0 / tl.total * 1000; dirty = true; }
   if (S.pops.size || glide || gone) dirty = true; if (dirty) { dirty = false; draw(); }
 }
-function current() { if (view) return view; const f = F(), o = { items: hover && place ? [...f.items, ghost()] : f.items, lines: draft ? [...f.lines, draft] : f.lines, links: chain.length > 1 ? [...f.links, chainK()] : f.links }; motion(o); if (pr.trail && cur) { timeline(); o.trails = trails((tl.find(q => q.i === cur)?.t ?? tl.total + GAP) - GAP); } return o; }
+function current() { if (view) return view; const f = F(), o = { items: hover && place ? [...f.items, ghost()] : f.items, lines: draft ? [...(act?.old?.length ? f.lines.filter(l => !act.old.includes(l.id)) : f.lines), draft] : f.lines, links: chain.length > 1 ? [...f.links, chainK()] : f.links }; motion(o); if (pr.trail && cur) { timeline(); o.trails = trails((tl.find(q => q.i === cur)?.t ?? tl.total + GAP) - GAP); } return o; }
 function motion(o) { const n = performance.now(); if (gone) { const u = (n - gone.t) / 220; if (u >= 1) gone = null; else o.items = [...o.items, ...gone.L.map(i => ({ ...i, s: (i.s || 1) * (1 - u) ** 2 }))]; } if (glide) { const u = (n - glide.t) / 480; if (u >= 1) glide = null; else { const e = 1 - (1 - u) ** 3; o.items = o.items.map(i => { const a = glide.m.get(i.id); return a ? { ...i, x: a[0] + (i.x - a[0]) * e, z: a[1] + (i.z - a[1]) * e } : i; }); } } }
 // Topu takip eden kamera: yalnız oynatırken, zaman çubuğunda ve video kaydında
 let takip = !!store.get('tt2-takip'); const chase = v => {
@@ -2341,8 +2555,8 @@ let takip = !!store.get('tt2-takip'); const chase = v => {
 };
 const dstOf = () => pr.react === false ? 'yok' : pr.dst || 'denge';
 S.cam.opt = () => ({ fig: pr.style === 'figur' || playing === 'demo', react: pr.react !== false, dst: pr.dst, atk: atkOf() });
-// Topsuz hücum: iki takım da kalabalıksa kendiliğinden açık
-const atkOf = () => pr.react !== false && (pr.atk ?? ['a', 'b'].every(t => F().items.filter(i => i.t === 'p' && i.tm === t && !i.gk).length > 5));
+// Topsuz hücum: hazır taktiklerde kendiliğinden açık, kendi çiziminde yalnız oku çizilen oynar
+const atkOf = () => pr.react !== false && (pr.atk ?? (!!pr.tp && ['a', 'b'].every(t => F().items.filter(i => i.t === 'p' && i.tm === t && !i.gk).length > 5)));
 const TILT = innerWidth < 820 && innerHeight > innerWidth ? (innerHeight / innerWidth > 2 ? 10 : 18) : 32; S.cam.tilt = TILT;
 const draw = () => (S.cam.half = '', S.cam.hold = !!act, S.cam.sel = sel?.k === 'line' ? sel.id : null, chase(view), S.render(deco(current()), playing === 'demo' && S.USE[F().items.find(i => i.id === stop.keep?.id)?.k] ? { ...pr, style: 'figur' } : pr, handles));
 
@@ -2416,9 +2630,12 @@ function giveBall(d) { // topsuz kalan ok sessizce boşa gitmesin
 }
 let goN = 0; // Sürükle, oynasın: ok türünü oyuncunun topu ve bırakılan yer belirler
 function goDown(g, p) {
-  const s = snapTo(g); if (!s) { act = S.cam.zoom > 1.05 ? { t: 'pan', g, p } : null; return; } const end = NEXT().end, i = F().items.find(q => q.id === s.id), P = F().items.filter(q => q.t === 'p'), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const s = snapTo(g); if (!s) { act = S.cam.zoom > 1.05 ? { t: 'pan', g, p } : null; return; } const i = F().items.find(q => q.id === s.id), e0 = NEXT().end, was = [i.x, i.z], old = [];
+  // Koşan oyuncu ilk yerinden tutulursa eski yolu silinir, koşunun ucundan tutulursa devamı çizilir
+  if (Math.hypot(e0[i.id][0] - i.x, e0[i.id][1] - i.z) > 1.5 && Math.hypot(g[0] - i.x, g[1] - i.z) < Math.hypot(g[0] - e0[i.id][0], g[1] - e0[i.id][1])) { let q = was; for (const l of [...arrows()].sort((a, b) => a.n - b.n)) if (Math.hypot(l.pts[0][0] - q[0], l.pts[0][1] - q[1]) < 1.2 || l.go === i.id) { old.push(l.id); if (l.k === 'run' || l.k === 'drib') q = l.pts[l.pts.length - 1]; } }
+  const keep = q => !old.includes(q.id), end = old.length ? S.compile({ ...F(), lines: F().lines.filter(keep) }, null, pr.field).end : e0; if (old.length || !arrows().length) s.p = was; const P = F().items.filter(q => q.t === 'p'), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const has = F().items.some(b => b.t === 'ball' && P.reduce((m, q) => far(end[q.id], end[b.id]) < far(end[m.id], end[b.id]) ? q : m, i) === i && far(end[i.id], end[b.id]) < 3.4);
-  draft = { id: 'draft', k: has ? 'drib' : 'run', from: i.id, pts: [s.p, [...s.p]], n: null }; act = { t: 'draw', go: { i, has, end, P, p: s.p }, raw: [s.p] }; mark();
+  draft = { id: 'draft', k: has ? 'drib' : 'run', from: i.id, pts: [s.p, [...s.p]], n: null }; act = { t: 'draw', go: { i, has, end, P, p: s.p }, raw: [s.p], old }; mark();
 }
 function goMove(g) {
   const { i, has, end, P, p } = act.go, d = draft, q = act.raw[act.raw.length - 1]; if (Math.hypot(q[0] - g[0], q[1] - g[1]) > .5) act.raw.push(g); d.aim = null;
@@ -2432,9 +2649,17 @@ function goMove(g) {
 function goUp(a) {
   const d = draft, p = a.go.p; draft = null; if (d.pts.length > 2) { const e = d.pts[d.pts.length - 1], L = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, w = Math.max(...d.pts.map(q => Math.abs((q[0] - p[0]) * (e[1] - p[1]) - (q[1] - p[1]) * (e[0] - p[0])) / L)); d.pts = S.plen(d.pts) < L * 1.15 && w < Math.max(1, L * .06) ? [p, e] : smooth(d.pts); }
   if (S.plen(d.pts) > 1.5) {
-    delete d.aim; delete d.from; place1(d); sel = null; goN++; save();
+    delete d.aim; delete d.from; d.go = a.go.i.id; pr.atk ??= false; const c0 = cur, B = pr.frames.slice(c0).map(f => S.compile(f, null, pr.field).end); if (a.old.length) F().lines = F().lines.filter(l => !a.old.includes(l.id)); place1(d); if (cur === c0) carry(c0, B); sel = null; goN++; save();
   }
   ui(); mark();
+}
+// Bir sahnede yol değişince sonraki sahneler de oyuncuyu yeni yerinden başlatır
+function carry(c, B) {
+  for (let k = c + 1; k < pr.frames.length; k++) {
+    const f = pr.frames[k], e = S.compile(pr.frames[k - 1], null, pr.field).end, o = B[k - 1 - c]; let ch = false; if (!o) return;
+    for (const i of f.items) { const a = o[i.id], b = e[i.id]; if (!a || !b || (i.t !== 'p' && i.t !== 'ball') || Math.hypot(a[0] - b[0], a[1] - b[1]) < .05 || Math.hypot(a[0] - i.x, a[1] - i.z) > .9) continue; for (const l of f.lines) if (MOVES.includes(l.k) && Math.hypot(l.pts[0][0] - i.x, l.pts[0][1] - i.z) < (i.t === 'p' ? 1.2 : .6)) l.pts[0] = [...b]; [i.x, i.z] = b; ch = true; }
+    if (!ch) return;
+  }
 }
 let pend = null, nt = null; function say(t, undo) { nt = { t, undo }; clearTimeout(say.t); say.t = setTimeout(() => { nt = null; ui(); }, 5000); ui(); }
 function quick(k) { const i = selItem(); if (i?.t !== 'p') return; const p = [...NEXT().end[i.id]]; arm(null, k); pend = { p, id: i.id, tool: k, cur, once: true }; ui(); mark(); }
@@ -2563,9 +2788,19 @@ const TOOLN = { go: 'Sürükle, oynasın', pass: 'Pas', passAir: 'Uzun pas, orta
 // Alt çubuktaki orta yuvarlak: açık bölümü, bölüm kapalıysa eldeki aracın bölümünü gösterir
 { const e = $('scrub'), V = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'), P = () => e.style.setProperty('--p', V.get.call(e) / 1000); Object.defineProperty(e, 'value', { get() { return V.get.call(e); }, set(v) { V.set.call(e, v); P(); }, configurable: true }); e.addEventListener('input', P); P(); }
 function dk() { const T = TABS.findIndex(t => t[0] === tab), i = tab ? T + 1 || -1 : place ? { p: 1, g: 2, ball: 2 }[place.t] || 3 : tool === 'sel' ? 0 : 3, d = $('dock'); d.style.setProperty('--i', Math.max(0, i)); d.classList.toggle('bos', i < 0); [...d.children].forEach((b, j) => b.classList.toggle('cur', j === i)); }
+// Sahnenin küçük resmi; içerik değişmedikçe yeniden çizilmez
+const kareler = []; function kare(f, i) {
+  const k = JSON.stringify([f.items, f.lines, f.links, pr.field.type, pr.teams]), was = kareler[i]; if (was?.k === k) return was.c;
+  const c = document.createElement('canvas'), x = c.getContext('2d'), F0 = S.FIELDS[pr.field.type] || S.FIELDS.tam, B = S.bounds(F0), H = 38, u = Math.min(H / (F0.l + 3), 46 / (B.x * 2 + 3)), W = Math.max(26, Math.round((B.x * 2 + 3) * u)), X = v => W / 2 + v * u, Z = v => H / 2 + (v - (B.z0 + B.z1) / 2) * u; c.width = W * 3; c.height = H * 3; c.style.width = W + 'px'; x.scale(3, 3); x.fillStyle = '#3f7f62'; x.fillRect(0, 0, W, H); x.strokeStyle = '#ffffff70'; x.lineWidth = .6; x.strokeRect(X(-B.x), Z(B.z0), B.x * 2 * u, F0.l * u); if (F0.l > 60) { x.beginPath(); x.moveTo(X(-B.x), Z(0)); x.lineTo(X(B.x), Z(0)); x.stroke(); }
+  const at = id => f.items.find(q => q.id === id); for (const l of f.links) { const P = l.ids.map(at).filter(Boolean); if (P.length < 2) continue; x.beginPath(); P.forEach((p, j) => x[j ? 'lineTo' : 'moveTo'](X(p.x), Z(p.z))); if (l.fill) { x.closePath(); x.fillStyle = '#ffffff40'; x.fill(); } x.strokeStyle = '#ffffffb0'; x.stroke(); }
+  for (const q of f.items) if (q.t === 'zone') { x.fillStyle = q.c + '66'; x.fillRect(X(q.x - q.w / 2), Z(q.z - q.h / 2), q.w * u, q.h * u); }
+  for (const l of f.lines) { x.strokeStyle = l.c || S.KIND[l.k]?.c || '#fff'; x.lineWidth = .9; x.beginPath(); S.path(l).forEach((p, j) => x[j ? 'lineTo' : 'moveTo'](X(p[0]), Z(p[1]))); x.stroke(); }
+  for (const q of f.items) if (q.t === 'p' || q.t === 'ball') { x.beginPath(); x.arc(X(q.x), Z(q.z), q.t === 'p' ? 1.5 : 1, 0, 7); x.fillStyle = q.t === 'p' ? S.vestOf(q, pr) || S.colorOf(q, pr) : '#fff'; x.fill(); if (q.t === 'ball') { x.strokeStyle = '#111'; x.lineWidth = .4; x.stroke(); } }
+  kareler[i] = { k, c }; return c;
+}
 function ui() {
   $('stage').style.background = S.sky(pr.field); cap(); $('pname').textContent = readOnly ? 'Paylaşılan taktik' : pname(); $('bUndo').disabled = hist.length < 2; $('bRedo').disabled = !redo.length; $('bPlay').innerHTML = playing === 'demo' ? STOP : playing ? PAUSE : PLAY; $('bPlay').setAttribute('aria-label', playing ? 'Duraklat' : 'Oynat');
-  $('frames').innerHTML = pr.frames.map((_, i) => `<button data-f="${i}" class="${i === (view ? view.frame : cur) ? 'on' : ''}" aria-label="Sahne ${i + 1}">${i + 1}</button>`).join(''); $('bDelF').disabled = pr.frames.length < 2; if (!playing && !view) $('scrub').value = 0;
+  $('frames').innerHTML = pr.frames.map((_, i) => `<button data-f="${i}" class="${i === (view ? view.frame : cur) ? 'on' : ''}" aria-label="Sahne ${i + 1}"><b>${i + 1}</b></button>`).join(''); pr.frames.forEach((f, i) => $('frames').children[i].prepend(kare(f, i))); { const w = $('frames'), b = w.querySelector('.on'); if (b && (b.offsetLeft < w.scrollLeft + w.offsetLeft || b.offsetLeft + b.offsetWidth > w.scrollLeft + w.offsetLeft + w.clientWidth)) w.scrollLeft = b.offsetLeft - w.offsetLeft - w.clientWidth / 2 + 20; } $('bDelF').disabled = pr.frames.length < 2; if (!playing && !view) $('scrub').value = 0;
   $('bSel').classList.toggle('on', tool === 'sel' && !place); document.querySelectorAll('[data-tab]').forEach(b => b.closest('#dock') && b.classList.toggle('on', b.dataset.tab === tab));
   dk(); $('chips').hidden = !!playing;
   $('chips').innerHTML = `<button data-ball class="${F().items.some(i => i.t === 'ball') ? 'lit' : ''}">Top</button><button data-wipe>Temizle</button><button data-go class="${tool === 'go' ? 'on' : ''}">Sürükle</button>${pr.alt ? ['a', 'b'].map(q => `<button data-ab="${q}" class="${pr.alt.on === q ? 'on' : ''}" aria-label="${q.toUpperCase()} planı">${q.toUpperCase()}</button>`).join('') : F().items.length ? '<button data-ab="yeni">B planı</button>' : ''}`; if (tab === 'oyuncu' && (sel?.id || '') !== panel.s) { const i = selItem(); if (i?.t === 'p') team = i.tm; panel(); }
@@ -2606,10 +2841,14 @@ $('insp').addEventListener('change', e => { if ('mv' in e.target.dataset) { selL
 
  
 const go = t => { tab = tab === t ? null : t; panel(); ui(); };
-function panel() { dk(); document.body.classList.toggle('split', tab === 'oyuncu'); if (panel.o !== tab) { panel.o = tab; sheet(); } panel.s = sel?.id || ''; mark(); $('panel').hidden = !tab; if (document.body.classList.contains('pan') !== !!tab) { document.body.classList.toggle('pan', !!tab); fit(); } if (!tab) return; $('ptitle').textContent = TITLE[tab]; const y = panel.t === tab ? $('pbody').scrollTop : 0; panel.t = tab; const hs = y || panel.h === tab + team ? [...$('pbody').querySelectorAll('.hs')].map(q => q.scrollLeft) : [], same = panel.h === tab + team; panel.h = tab + team; $('pbody').innerHTML = PANEL[tab](); if (tab === 'seans') libDraw(); [...$('pbody').querySelectorAll('.hs')].forEach((q, i) => { if (same && hs.length) q.scrollLeft = hs[i] || 0; }); if (tab === 'oyuncu') { const f = $('pbody').querySelector('[data-a=form].on'), h = f?.parentNode; if (f && (f.offsetLeft - h.offsetLeft < h.scrollLeft || f.offsetLeft - h.offsetLeft + f.offsetWidth > h.scrollLeft + h.clientWidth)) h.scrollLeft = f.offsetLeft - h.offsetLeft - 60; } $('pbody').querySelectorAll('[data-thumb]').forEach(s => { const c = thumbs[s.dataset.thumb]; if (c) s.replaceWith(c); }); $('pbody').scrollTop = y; }
-const opt = (k, L, v) => `<div class="row">${L.map(([a, b]) => `<button data-set="${k}" data-v="${a}" class="${String(v) === String(a) ? 'on' : ''}">${b}</button>`).join('')}</div>`, ck = (k, l, v) => `<label class="ck"><input type="checkbox" id="c-${k.replace('.', '-')}" data-ck="${k}" ${v ? 'checked' : ''}>${l}</label>`;
+// Panel bir satırın ortasında bitmesin: ilk açılışta kesilen satırın üstünde biter
+function snap() { const k = tab + (seans.t || '') + (seans.g || '') + (tab === 'malzeme' ? $('pbody').children.length : ''), p = $('panel'), b = $('pbody'); if (snap.k === k) return; snap.k = k; if (tab === 'oyuncu' || tab === 'seans' && seans.t !== 'hafta') { p.style.maxHeight = ''; return; } p.style.maxHeight = ''; if (p.classList.contains('dr') || innerWidth > 819 || b.scrollTop || b.scrollHeight <= b.clientHeight + 2) return;
+  const lim = b.getBoundingClientRect().bottom; let c = 1e9; for (const e of b.querySelectorAll('button,select,input,p,h3,summary,.ck,.gn')) { const r = e.getBoundingClientRect(); if (r.height && r.top < lim && r.bottom > lim - 2) c = Math.min(c, r.top); } const h = p.offsetHeight - (lim - c) - 5; if (c < 1e9 && h > p.offsetHeight * .66) p.style.maxHeight = Math.round(h) + 'px'; }
+function panel() { dk(); document.body.classList.toggle('split', tab === 'oyuncu'); if (panel.o !== tab) { panel.o = tab; sheet(); } panel.s = sel?.id || ''; mark(); $('panel').hidden = !tab; if (document.body.classList.contains('pan') !== !!tab) { document.body.classList.toggle('pan', !!tab); fit(); } if (!tab) return; $('ptitle').textContent = TITLE[tab]; const y = panel.t === tab ? $('pbody').scrollTop : 0; panel.t = tab; const hs = y || panel.h === tab + team ? [...$('pbody').querySelectorAll('.hs')].map(q => q.scrollLeft) : [], same = panel.h === tab + team; panel.h = tab + team; $('pbody').innerHTML = PANEL[tab](); if (tab === 'seans') libDraw(); snap(); [...$('pbody').querySelectorAll('.hs')].forEach((q, i) => { if (same && hs.length) q.scrollLeft = hs[i] || 0; }); if (tab === 'oyuncu') { const f = $('pbody').querySelector('[data-a=form].on'), h = f?.parentNode; if (f && (f.offsetLeft - h.offsetLeft < h.scrollLeft || f.offsetLeft - h.offsetLeft + f.offsetWidth > h.scrollLeft + h.clientWidth)) h.scrollLeft = f.offsetLeft - h.offsetLeft - 60; } $('pbody').querySelectorAll('[data-thumb]').forEach(s => { const c = thumbs[s.dataset.thumb]; if (!c) return; if (!c.isConnected) return s.replaceWith(c); const q = document.createElement('canvas'); q.width = c.width; q.height = c.height; q.getContext('2d').drawImage(c, 0, 0); s.replaceWith(q); }); $('pbody').scrollTop = y; }
+const opt = (k, L, v) => `<div class="row op" style="--n:${L.length === 4 ? (L.some(q => q[1].length > 9) ? 2 : 4) : L.length === 2 ? 2 : 3}">${L.map(([a, b]) => `<button data-set="${k}" data-v="${a}" class="${String(v) === String(a) ? 'on' : ''}">${b}</button>`).join('')}</div>`, ck = (k, l, v) => `<label class="ck"><input type="checkbox" id="c-${k.replace('.', '-')}" data-ck="${k}" ${v ? 'checked' : ''}>${l}</label>`;
 const svg = d => `<svg viewBox="0 0 64 58">${d}</svg>`, card = (a, v, l, pic, on) => `<button data-a="${a}" data-v="${v}" class="${on ? 'on' : ''}">${pic}<span>${l}</span></button>`;
 const ICON = { go: '<circle cx="14" cy="43" r="7.500" fill="#fff" stroke="none"/><path d="M18 31C22 17 31 11 42 12"/><path d="m36 5 7 7-7 7"/><circle cx="53" cy="13" r="6" stroke-dasharray="3.500 4" stroke-width="2.200" opacity=".75"/>', pass: '<path d="M13 47 50 11M36 11h14v14"/>', run: '<path d="M13 47 48 13" stroke-dasharray="7 7"/><path d="M36 11h14v14"/>', passAir: '<path d="M9 40C16 8 42 4 53 33M55 20l-2 14-13-5"/><path d="M9 49h46" stroke-dasharray="1 7" opacity=".55"/>', drib: '<g stroke="#ffe94a"><path d="M9 49c1-7 5-10 10-7s9 0 9-6 4-9 9-6 8-1 9-7l3-11M37 12h13v13" /></g>', feint: '<g stroke="#ffe94a"><path d="M10 49 27 33c8-8 7-19-1-19s-10 11-1 15 14-1 18-6l7-12M37 12h14v14"/></g>', shot: '<g stroke="#ff8a7c"><path d="M13 47 50 11M36 11h14v14"/><path d="M9 35l8-8M22 49l8-8" stroke-width="2.200" opacity=".7"/></g>', shotAir: '<g stroke="#ff8a7c"><path d="M9 40C16 8 42 4 53 33M55 20l-2 14-13-5"/></g><path stroke="#ff8a7c" d="M9 49h46" stroke-dasharray="1 7" opacity=".6"/>', line: '<path d="M12 47 52 11"/>', ruler: '<g stroke="#7fe3ff"><path d="M17 42 47 16"/><path d="m7 38 11 12M46 8l11 12"/><path d="m27 28 4 5M36 20l4 5" stroke-width="2.200"/></g>', link: '<path d="M12 42 32 15 53 40" stroke-width="5" opacity=".45"/><g fill="#fff" stroke="none"><circle cx="12" cy="42" r="7.500"/><circle cx="32" cy="15" r="7.500"/><circle cx="53" cy="40" r="7.500"/></g>', poly: '<path fill="#ffffff2e" d="M12 44 30 12l24 28z"/><g fill="#fff" stroke="none"><circle cx="12" cy="44" r="6.500"/><circle cx="30" cy="12" r="6.500"/><circle cx="54" cy="40" r="6.500"/></g>', multi: '<rect x="8" y="8" width="48" height="42" rx="5" stroke-dasharray="6 6.500"/><g fill="#fff" stroke="none"><circle cx="23" cy="23" r="6"/><circle cx="41" cy="35" r="6"/></g>', erase: '<path d="M29 47 12.500 32.500a4 4 0 0 1 0-5.600L31 9.300a4 4 0 0 1 5.600 0l14 13.200a4 4 0 0 1 0 5.600L31.500 47zM22.500 17.500 42 36.500M20 49h33"/>', rect: '<rect fill="#ffffff2e" x="8" y="13" width="48" height="32" rx="2"/>', ell: '<ellipse fill="#ffffff2e" cx="32" cy="29" rx="24" ry="17"/>', tri: '<path fill="#ffffff2e" d="M32 10 55 46H9z"/>', text: '<path d="M16 18v-6h32v6M32 12v34M25 46h14"/>' };
+const GRUP = [['Toplar', ['ball', 'bag', 'medball']], ['Huniler', ['cone', 'cap', 'numcap', 'flat', 'stick', 'pole', 'polebase', 'gate']], ['Engeller', ['ladder', 'ring', 'hurdleLow', 'hurdleHigh', 'dummy', 'mwall']], ['Kaleler', ['goal', 'mini', 'wall', 'rebound', 'rbnet', 'tennis']], ['Kuvvet', ['dumbbell', 'bosu', 'balance', 'box', 'mat', 'band', 'chute', 'sled']]], sonKul = k => store.set('tt2-son', [k, ...(store.get('tt2-son') || []).filter(q => q !== k)].slice(0, 4));
 const pj = () => idx().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
 const SET = ['korner', 'frikik', 'penalti', 'basla'], DAYS = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const PANEL = {
@@ -2619,29 +2858,34 @@ const PANEL = {
     const rows = []; for (const q of W) (rows[q.r] ||= []).push(tk(q.n, q.l)); if (up) { rows.reverse(); rows.forEach(r => r.reverse()); }
     const bibs = (cur, k) => `<div class="hs"><button data-${k}="" class="${cur ? '' : 'on'}">Yok</button>${VC.map(([c, n]) => `<button class="bb ${cur === c ? 'on' : ''}" data-${k}="${c}" aria-label="${n} yelek">${bib(c)}</button>`).join('')}<input type="color" data-${k}c value="${cur || '#ffe600'}" aria-label="Özel yelek rengi"></div>`;
     return `<div class="seg">${['a', 'b', 'c'].map(k => `<button data-a="team" data-v="${k}" class="${team === k ? 'on' : ''}"><i style="background-image:url(${Gear.disc(pr.teams[k].c, pr.teams[k].v || '', ...S.kitOf({ tm: k }, pr))})"></i>${esc(pr.teams[k].n)}</button>`).join('')}</div>
-    ${W.length ? `<div class="hs">${forms().map(f => `<button data-a="form" data-v="${f}" class="${formOf(team) === f ? 'on' : ''}">${f}</button>`).join('')}</div>` : ''}
+    ${W.length ? `<div class="hs dz">${forms().map(f => `<button data-a="form" data-v="${f}" class="${formOf(team) === f ? 'on' : ''}">${f}</button>`).join('')}</div>` : ''}
     <div class="mini ${W.length ? '' : 'one'}">${W.length ? rows.map(r => `<div>${r.join('')}</div>`).join('') : `<div>${[1, 2, 3, 4, 5, 6].map(n => tk(n, '')).join('')}</div>`}</div>
     ${me ? `<div class="pe"><div class="pr"><input type="text" inputmode="numeric" id="peno" data-ros="${me.n}" data-k="no" maxlength="3" placeholder="${me.n}" value="${esc(ros[me.n]?.no)}" aria-label="Forma numarası"><input type="text" id="pename" data-ros="${me.n}" data-k="name" maxlength="18" placeholder="İsim yaz" value="${esc(ros[me.n]?.name)}" aria-label="İsim"><button class="red" data-a="num" data-v="${me.n}">Kaldır</button></div><div class="pr tk2"><input type="text" id="petask" data-ros="${me.n}" data-k="task" maxlength="160" placeholder="Görevini yaz" value="${esc(ros[me.n]?.task)}" aria-label="Görevi"><button data-a="role" data-v="${me.n}">Görseli al</button></div>
-      <div class="lb">Forma<div class="hs"><button data-pc="" class="${me.c ? '' : 'on'}">Takım</button>${sws(me.c, 'pc')}<input type="color" data-pcc value="${S.colorOf(me, pr)}" aria-label="Özel forma rengi"></div></div><div class="lb">Yelek${bibs(S.vestOf(me, pr), 'pv')}</div></div>` : `<p>Sahaya girecek oyunculara tek tek dokun. Forma ve yelek için sahadaki oyuncuyu seç.</p>`}
+      <div class="lb">Forma<div class="hs"><button data-pc="" class="${me.c ? '' : 'on'}">Takım</button>${sws(me.c, 'pc')}<input type="color" data-pcc value="${S.colorOf(me, pr)}" aria-label="Özel forma rengi"></div></div><div class="lb">Yelek${bibs(S.vestOf(me, pr), 'pv')}</div></div>` : `<p>Sahaya girecek oyuncuya dokun.</p>`}
     ${W.length ? `<h3>Yedekler</h3><div class="hs bn">${Array.from({ length: 11 }, (_, i) => tk(i + 12, '')).join('')}</div>` : ''}
     <div class="row">${W.some(q => !at(q.n)) ? '<button data-a="fill">Kalanları diz</button>' : ''}${P.length ? '<button data-a="tog">Takımı kaldır</button>' : ''}</div>
+    <h3>Takım yeleği</h3>${bibs(t.v, 'tv')}
     <h3>Takım forması</h3><div class="hs">${sws(t.c, 'kit')}<input type="color" id="kitc" data-kit value="${t.c}" aria-label="Özel forma rengi"></div>
     <div class="hs pt">${KITS.map(([k, n]) => `<button data-pt="${k}" class="${(t.pt || 'duz') === k ? 'on' : ''}"><i style="background-image:url(${Gear.disc(t.c, '', S.kit2(t), k)})"></i>${n}</button>`).join('')}</div>
     <div class="row">${(t.pt || 'duz') !== 'duz' ? `<label>İkinci renk <input type="color" data-kit2 value="${S.kit2(t)}"></label>` : ''}${team === 'c' ? '' : `<label>Kaleci <input type="color" id="kitg" data-kitg value="${t.g}"></label>`}</div>
-    <h3>Takım yeleği</h3>${bibs(t.v, 'tv')}
-    ${P.length ? `<h3>Takımı kaydır</h3><div class="row">${[['ileri', 'İleri çık'], ['geri', 'Geri çekil'], ['sol', 'Sola'], ['sag', 'Sağa'], ['dar', 'Daralt'], ['gen', 'Genişlet'], ['ayna', 'Aynala'], ['taraf', 'Saha değiştir']].map(q => `<button data-a="shift" data-v="${q[0]}">${q[1]}</button>`).join('')}</div>` : ''}
-    <h3>Görünüş</h3>${opt('style', [['top', 'Yuvarlak'], ['figur', 'Figür']], pr.style)}${ck('nums', 'Numaraları göster', pr.nums)}${ck('names', 'İsimleri göster', pr.names)}<label class="sl"><span>Boyut</span><input type="range" id="psz" data-psz min=".6" max="2" step=".05" value="${size()}"></label>
-    <label class="f"><span>Takım adı</span><input type="text" id="tname" data-tname maxlength="24" value="${esc(t.n)}"></label><div class="row"><button data-a="ksave">Kadroyu kaydet</button><button data-a="kload">Kadroyu yükle</button></div>`;
+    ${P.length ? `<details data-d="k1" ${seans.k1 ? 'open' : ''}><summary>Takımı kaydır</summary><div class="row">${[['ileri', 'İleri çık'], ['geri', 'Geri çekil'], ['sol', 'Sola'], ['sag', 'Sağa'], ['dar', 'Daralt'], ['gen', 'Genişlet'], ['ayna', 'Aynala'], ['taraf', 'Saha değiştir']].map(q => `<button data-a="shift" data-v="${q[0]}">${q[1]}</button>`).join('')}</div></details>` : ''}
+    <details data-d="k2" ${seans.k2 ? 'open' : ''}><summary>Oyuncu görünüşü</summary>${opt('style', [['top', 'Yuvarlak'], ['figur', 'Figür']], pr.style)}${ck('nums', 'Numaraları göster', pr.nums)}${ck('names', 'İsimleri göster', pr.names)}<label class="sl"><span>Boyut</span><input type="range" id="psz" data-psz min=".6" max="2" step=".05" value="${size()}"></label></details>
+    <details data-d="k3" ${seans.k3 ? 'open' : ''}><summary>Takım adı ve kayıt</summary><label class="f"><span>Takım adı</span><input type="text" id="tname" data-tname maxlength="24" value="${esc(t.n)}"></label><div class="row"><button data-a="ksave">Kadroyu kaydet</button><button data-a="kload">Kadroyu yükle</button></div></details>`;
   },
-  malzeme: () => `<p>Oyuncu malzemeyi kullanır: koşu okunu üstünden geçir veya oyuncuyu yanına koy, sonra Oynat.</p>${opt('style', [['top', 'Yuvarlak oyuncu'], ['figur', 'Hareketli figür']], pr.style)}<div class="cards">${card('ball', '', 'Top', '<i data-thumb="ball"></i>', place?.t === 'ball')}${Object.entries(Gear.list).map(([k, g]) => card('gear', k, g[0], `<i data-thumb="${k}"></i>`, place?.k === k)).join('')}</div>`,
-  cizim: () => `<div class="cards">${Object.entries(TOOLN).map(([k, n]) => card('tool', k, n, svg(ICON[k]), tool === k && !place)).join('')}</div>${ck('free', 'Oku elle, serbest çiz', free)}<h3>Ok görünümü</h3>${opt('arr', [['', 'İnce'], ['kalin', 'Kalın'], ['gizle', 'Oynarken gizle']], pr.arr || '')}
-    <h3>Analiz</h3>${ck('lane', 'Pas açılarını göster', pr.lane)}${ck('dom', 'Alan hakimiyetini göster', pr.dom)}${ck('off', 'Ofsayt çizgisini göster', pr.off)}${ck('shape', 'Takım şeklini ve ölçüsünü göster', pr.shape)}${ck('trail', 'Hareket izini göster', pr.trail)}<h3>Savunma nasıl oynasın?</h3>${opt('dst', [['denge', 'Dengeli'], ['baski', 'Önde baskı'], ['blok', 'Derin blok'], ['yok', 'Sabit dursun']], dstOf())}<p>Ok çizdiğin savunmacı senin okunu izler, diğerleri kendi karar verir.</p>${ck('atk', 'Topsuz hücumcular boşa çıksın', atkOf())}
-    <h3>Bölge ve yazı</h3><div class="cards">${[['rect', 'Dikdörtgen'], ['ell', 'Daire'], ['tri', 'Üçgen']].map(q => card('zone', q[0], q[1], svg(ICON[q[0]]))).join('')}${card('text', '', 'Yazı', svg(ICON.text))}</div>`,
-  saha: () => `<h3>Alan</h3>${opt('field.type', Object.entries(S.FIELDS).map(([k, f]) => [k, f.n]), pr.field.type)}<h3>Tema</h3>${opt('field.theme', [['', 'Sade'], ['stad', 'Gündüz stadyumu'], ['gece', 'Gece stadyumu']], pr.field.theme || '')}
-    <h3>Kamera</h3><div class="row"><button data-a="cam" data-v="0">Üstten</button><button data-a="cam" data-v="${TILT}">Eğik</button><button data-a="cam" data-v="54">Alçak</button><button data-a="cam" data-v="r">Sığdır</button></div>
+  malzeme: () => {
+    const one = k => k === 'ball' ? card('ball', '', 'Top', '<i data-thumb="ball"></i>', place?.t === 'ball') : card('gear', k, Gear.list[k][0], `<i data-thumb="${k}"></i>`, place?.k === k), son = (store.get('tt2-son') || []).filter(k => k === 'ball' || Gear.list[k]), g = GRUP.some(q => q[0] === seans.g) ? seans.g : GRUP[0][0], K = GRUP.find(q => q[0] === g)[1];
+    return `${son.length ? `<h3>Son kullandıkların</h3><div class="cards son">${son.slice(0, 4).map(one).join('')}</div>` : ''}<div class="hs gr">${GRUP.map(q => `<button data-a="ggr" data-v="${q[0]}" class="${g === q[0] ? 'on' : ''}">${q[0]}</button>`).join('')}</div><div class="cards">${K.map(one).join('')}</div><p>Koşu okunu malzemenin üstünden geçir, oyuncu onu kullanır.</p>`; },
+  cizim: () => { const T = L => L.map(k => card('tool', k, TOOLN[k], svg(ICON[k]), tool === k && !place)).join(''); return `<h3>Oyuncu hareketleri</h3><div class="cards">${T(['go', 'run', 'pass', 'passAir', 'drib', 'feint', 'shot', 'shotAir'])}</div>
+    <h3>Çizgiler</h3><div class="cards">${T(['line', 'ruler', 'link', 'erase'])}</div>
+    <h3>Alanlar ve yazı</h3><div class="cards">${[['rect', 'Dikdörtgen'], ['ell', 'Daire'], ['tri', 'Üçgen']].map(q => card('zone', q[0], q[1], svg(ICON[q[0]]), place?.t === 'zone' && place.sh === q[0])).join('')}${T(['poly'])}${card('text', '', 'Yazı', svg(ICON.text), place?.t === 'text')}${T(['multi'])}</div>
+    <details data-d="z1" ${seans.z1 ? 'open' : ''}><summary>Ok ayarları</summary>${opt('arr', [['', 'İnce'], ['kalin', 'Kalın'], ['gizle', 'Oynarken gizle']], pr.arr || '')}${ck('free', 'Oku elle, serbest çiz', free)}</details>
+    <details data-d="z2" ${seans.z2 ? 'open' : ''}><summary>Analiz</summary>${ck('lane', 'Pas açılarını göster', pr.lane)}${ck('dom', 'Alan hakimiyetini göster', pr.dom)}${ck('off', 'Ofsayt çizgisini göster', pr.off)}${ck('shape', 'Takım şeklini ve ölçüsünü göster', pr.shape)}${ck('trail', 'Hareket izini göster', pr.trail)}</details>
+    <details data-d="z3" ${seans.z3 ? 'open' : ''}><summary>Savunma ve hücum davranışı</summary>${opt('dst', [['denge', 'Dengeli'], ['baski', 'Önde baskı'], ['blok', 'Derin blok'], ['yok', 'Sabit dursun']], dstOf())}<p>Ok çizdiğin savunmacı senin okunu izler, diğerleri kendi karar verir.</p>${ck('atk', 'Topsuz hücumcular boşa çıksın', atkOf())}</details>`; },
+  saha: () => `<h3>Alan</h3>${opt('field.type', Object.entries(S.FIELDS).map(([k, f]) => [k, f.n]), pr.field.type)}<h3>Görünüm</h3>${opt('field.theme', [['', 'Sade'], ['stad', 'Gündüz'], ['gece', 'Gece']], pr.field.theme || '')}
+    <div class="row"><button data-a="cam" data-v="0">Üstten</button><button data-a="cam" data-v="${TILT}">Eğik</button><button data-a="cam" data-v="54">Alçak</button><button data-a="cam" data-v="r">Sığdır</button></div>
     <details data-d="s1" ${seans.s1 ? 'open' : ''}><summary>Zemin ve çizgiler</summary>${opt('field.grass', Object.entries(S.GRASS).map(([k, g]) => [k, g[0]]), pr.field.grass)}${opt('field.pattern', [['duz', 'Düz'], ['serit', 'Şeritli'], ['kare', 'Elmas desen']], pr.field.pattern)}${ck('field.lanes', 'Beş koridor', pr.field.lanes)}${ck('field.thirds', 'Bölge çizgileri', pr.field.thirds)}</details>
     <details data-d="s2" ${seans.s2 ? 'open' : ''}><summary>Kamera ince ayarı</summary><label class="sl"><span>Eğim</span><input type="range" id="ctilt" data-cam="tilt" min="0" max="68" value="${S.cam.tilt}"></label><label class="sl"><span>Döndür</span><input type="range" id="cyaw" data-cam="yaw" min="-180" max="180" step="5" value="${S.cam.yaw}"></label></details>
-    <details data-d="s3" ${seans.s3 ? 'open' : ''}><summary>${cur + 1}. sahnenin notu ve süresi</summary><textarea id="fnote" rows="2" maxlength="160" placeholder="Bu sahnede ne oluyor?" aria-label="Sahne notu">${esc(F().note)}</textarea><label class="sl"><span id="dmv">${String(F().dm || 1).replace('.', ',')}x</span><input type="range" id="fdm" data-dm min=".5" max="4" step=".25" value="${F().dm || 1}" aria-label="Sahne süresi"></label></details>`,
+    <h3>${cur + 1}. sahnenin notu ve süresi</h3><textarea id="fnote" rows="2" maxlength="160" placeholder="Bu sahnede ne oluyor?" aria-label="Sahne notu">${esc(F().note)}</textarea><label class="sl"><span id="dmv">${String(F().dm || 1).replace('.', ',')}x</span><input type="range" id="fdm" data-dm min=".5" max="4" step=".25" value="${F().dm || 1}" aria-label="Sahne süresi"></label>`,
   seans: () => seans(),
   proje: () => `<div class="row"><button class="main" data-a="new">Yeni proje</button></div><label class="f"><span>Bu projenin adı</span><input type="text" id="pjn" data-pn maxlength="60" value="${esc(pname())}"></label>${idx().map(p => `<div class="li"><b>${esc(p.name)}</b>${p.id === pid ? '<span>Açık</span>' : `<button data-a="open" data-v="${esc(p.id)}">Aç</button>`}<button data-a="pdup" data-v="${esc(p.id)}">Çoğalt</button><button data-a="pdel" data-v="${esc(p.id)}">Sil</button></div>`).join('')}<p>Projeler bu tarayıcıda saklanır.</p><h3>Bu projeyi temizle</h3><button data-a="reset">Tahtayı boşalt</button>`,
   paylas: () => `<h3>Biçim</h3><div class="row">${Object.keys(FMT).map(f => `<button data-a="fmt" data-v="${f}" class="${fmt === f ? 'on' : ''}">${f}</button>`).join('')}</div><div class="row"><button class="main" data-a="video">Video kaydet</button><button data-a="gif">GIF kaydet</button><button data-a="png">Resim kaydet</button></div><h3>PDF</h3><div class="row"><button data-a="pdf">Sahneleri PDF yap</button><button data-a="rolepdf">Oyuncu görevleri (PDF)</button></div>
@@ -2712,7 +2956,7 @@ const ACT = {
   fill() { calmUI(); if (!on(team).length && pr.bench?.[team]) show(team); slots(team, formOf(team), pr.field.type).forEach(q => { if (!on(team).some(i => i.n === q[0])) addP(team, ...q); }); save(); panel(); },
   tog: () => toggleTeam(team), shift, form: f => formation(f),
   ksave() { store.set('tt2-kadro', { ...store.get('tt2-kadro'), [team]: { t: pr.teams[team], r: pr.roster[team], f: pr.form[team] } }); ask(`${pr.teams[team].n} kadrosu kaydedildi. Başka projede "Kadroyu yükle" ile açabilirsin.`, [['Tamam']]); },
-  kload() { const k = store.get('tt2-kadro')?.[team]; if (!k) return ask('Bu taraf için kayıtlı kadro yok.', [['Tamam']]); pr.teams[team] = clone(k.t); pr.roster[team] = clone(k.r); if (k.f) pr.form[team] = k.f; pr.names = true; save(); panel(); }, ball: () => arm({ t: 'ball' }), gear: k => arm({ t: 'g', k, s: S.FIELDS[pr.field.type].l > 60 && k !== 'goal' ? 1.35 : 1 }), zone: sh => arm({ t: 'zone', sh, w: 16, h: sh === 'rect' ? 11 : 14, c: '#ffe94a', o: .28 }), text: () => arm({ t: 'text', tx: 'Yazı', c: '#ffffff' }), tool: t => arm(null, t),
+  kload() { const k = store.get('tt2-kadro')?.[team]; if (!k) return ask('Bu taraf için kayıtlı kadro yok.', [['Tamam']]); pr.teams[team] = clone(k.t); pr.roster[team] = clone(k.r); if (k.f) pr.form[team] = k.f; pr.names = true; save(); panel(); }, ggr(v) { seans.g = v; panel(); }, ball: () => { sonKul('ball'); arm({ t: 'ball' }); }, gear: k => (sonKul(k), arm({ t: 'g', k, s: S.FIELDS[pr.field.type].l > 60 && k !== 'goal' ? 1.35 : 1 })), zone: sh => arm({ t: 'zone', sh, w: 16, h: sh === 'rect' ? 11 : 14, c: '#ffe94a', o: .28 }), text: () => arm({ t: 'text', tx: 'Yazı', c: '#ffffff' }), tool: t => arm(null, t),
   cam(v) { if (v !== 'r') S.cam.tilt = +v; Object.assign(S.cam, { yaw: 0, zoom: 1, px: 0, pz: 0 }); panel(); mark(); },
   tpl: k => load(TPL[k][0], drill(TPL[k][1]), TPL[k][3]), tuse: i => { const t = store.get('tt2-tpl')[i]; load(t.name, t.data); }, tdel(i) { const t = store.get('tt2-tpl'); ask(`"${t[i].name}" şablonu silinsin mi?`, [['Sil', () => { t.splice(i, 1); store.set('tt2-tpl', t); lib.d = null; panel(); }, 'red'], ['Vazgeç']]); },
   tsave() { store.set('tt2-tpl', [...(store.get('tt2-tpl') || []), { name: pr.meta.name || pname(), data: pr }]); panel(); ask('Şablon kaydedildi.', [['Tamam']]); },
@@ -2731,12 +2975,12 @@ $('pbody').addEventListener('input', e => {
   const t = e.target, d = t.dataset; if ('psz' in d) pr.psz = true, pr.frames.forEach(f => f.items.forEach(i => { if (i.t === 'p' || i.t === 'ball') i.s = +t.value; })); else if (d.cam) { S.cam[d.cam] = +t.value; mark(); return; } if ('kit' in d) pr.teams[team].c = t.value; else if ('kitg' in d) pr.teams[team].g = t.value; else if ('kit2' in d) pr.teams[team].c2 = t.value; else if ('pcc' in d) setCol(t.value); else if ('pvc' in d) setVest(t.value, true); else if ('tvc' in d) teamVest(t.value, true); else if ('tname' in d) pr.teams[team].n = t.value; else if (d.ros) { const r = (pr.roster[team][d.ros] ||= {}); r[d.k] = t.value; if (d.k === 'name' && t.value) pr.names = true; const b = document.querySelector(`.tk[data-v="${d.ros}"]`); if (b) { b.children[0].textContent = r.no || d.ros; if (r.name) b.children[1].textContent = r.name; } } else if (d.m) pr.meta[d.m] = t.value; else if ('dm' in d) { F().dm = +t.value; delete F().da; $('dmv').textContent = t.value.replace('.', ',') + 'x'; }
   else if ('pn' in d) { store.set('tt2-idx', idx().map(p => p.id === pid ? { ...p, name: t.value || 'Adsız' } : p)); $('pname').textContent = pname(); } else return; persist(); mark();
 });
-$('pbody').addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.ck) { if (d.ck === 'free') free = t.checked; else { setK(d.ck, t.checked); save(); } } else if (d.day) store.set('tt2-plan', { ...store.get('tt2-plan'), [d.day]: t.value }); else if ('pn' in d) panel(); else if (d.m || d.ros || 'tname' in d || 'dm' in d || 'kit' in d || 'kitg' in d || 'psz' in d) save(); else if (['kit2', 'pcc', 'pvc', 'tvc'].some(k => k in d)) { save(); panel(); } });
+$('pbody').addEventListener('change', e => { const t = e.target, d = t.dataset; if (d.ck) { if (d.ck === 'free') free = t.checked; else { setK(d.ck, t.checked); save(); } } else if ('pn' in d) panel(); else if (d.m || d.ros || 'tname' in d || 'dm' in d || 'kit' in d || 'kitg' in d || 'psz' in d) save(); else if (['kit2', 'pcc', 'pvc', 'tvc'].some(k => k in d)) { save(); panel(); } });
 document.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
 addEventListener('click', e => { if (e.detail) e.target.closest?.('button')?.blur(); });
 // Telefonda panel parmakla istenen boya çekilir. Saha arkada hep aynı kalır.
 let shH = store.get('tt2-sh') || 0; const PEEK = 58, shMax = () => $('dock').getBoundingClientRect().top - $('stage').getBoundingClientRect().top - 4;
-function sheet(h = shH) { const p = $('panel'); p.classList.toggle('dr', !!h); p.style.setProperty('--sh', h ? Math.round(Math.max(PEEK, Math.min(1, h) * shMax())) + 'px' : ''); }
+function sheet(h = shH) { const p = $('panel'); p.style.maxHeight = ''; snap.k = ''; p.classList.toggle('dr', !!h); p.style.setProperty('--sh', h ? Math.round(Math.max(PEEK, Math.min(1, h) * shMax())) + 'px' : ''); }
 { const g = document.querySelector('.ph'); let d = null; const end = e => { if (!d) return; const q = d, y = e.clientY; d = null; $('panel').classList.remove('cek'); if (!q.mv) { if (e.type === 'pointerup' && $('panel').offsetHeight <= PEEK + 8) sheet(); return; }
     const v = e.timeStamp - q.lt > 90 ? 0 : q.v, M = shMax(), h = v > .7 ? PEEK : v < -.7 ? M : $('panel').offsetHeight; if (h > PEEK + 110) { shH = h / M; store.set('tt2-sh', shH); } sheet(Math.max(PEEK, h) / M); };
   g.addEventListener('pointerdown', e => { if (!narrow() || e.target.closest('button') || (e.button && e.pointerType === 'mouse')) return; d = { y: e.clientY, h: $('panel').offsetHeight, ly: e.clientY, lt: e.timeStamp, v: 0 }; try { g.setPointerCapture(e.pointerId); } catch { } });
@@ -2793,10 +3037,23 @@ function cardCanvas() {
   x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = `500 31px ${S.FONT}`; if (pr.meta.not) wrap(x, pr.meta.not, 48, y + 14, 984, 40, Math.max(1, Math.floor((CH - 20 - y) / 40))); return c;
 }
 async function sessionCard() { const d = await saver(); if (d) deliver(d, fname('png').replace('.png', '-seans.png'), await toBlob(cardCanvas())); }
+// Haftalık plan: haftanın pazartesi tarihi -> { gün: { id, s: saat } }
+let wk = 0; const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'], gunT = i => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + wk * 7 + i); return d; }, trh = d => `${d.getDate()} ${AY[d.getMonth()]}`, wKey = (o = 0) => { wk += o; const d = gunT(0); wk -= o; return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function haftalar() { let H = store.get('tt2-hafta'); if (!H) { const p = store.get('tt2-plan') || {}, w = wk, D = {}; for (const k in p) if (p[k]) D[k] = { id: p[k] }; wk = 0; H = Object.keys(D).length ? { [wKey()]: D } : {}; wk = w; store.set('tt2-hafta', H); } return H; }
+const hafta = () => haftalar()[wKey()] || {}, haftaSet = f => { const H = haftalar(), k = wKey(), W = H[k] ||= {}; f(W); for (const i in W) if (!W[i].id) delete W[i]; if (!Object.keys(W).length) delete H[k]; store.set('tt2-hafta', H); };
+// Güne yazılan şey: antrenman, tahta, maç veya dinlenme
+function gunNe(q) { const id = q?.id; if (!id) return null; if (id === 'mac') return { n: 'Maç günü' }; if (id === 'izin') return { n: 'Dinlenme' }; if (id.startsWith('s:')) { const z = ses().find(z => 's:' + z.id === id); return z && { n: z.n || 'Antrenman', dk: sesDk(z), a: z.L.map(v => v.n).join(', '), s: z.id }; } const n = idx().find(z => z.id === id), d = n && store.get('tt2-p-' + id); return d && { n: d.meta?.name || n.name, dk: +d.meta?.dk || 0, a: counts(d).map(([k, v]) => `${v} ${gname(k)}`).join(', '), p: id }; }
+function haftaPanel() {
+  const W = hafta(), L = ses(), N = DAYS.map((_, i) => gunNe(W[i])), A = N.filter(q => q && (q.s || q.p)), dk = A.reduce((a, q) => a + (q.dk || 0), 0), bu = (new Date().getDay() + 6) % 7, o = (v, n, c) => `<option value="${esc(v)}" ${c === v ? 'selected' : ''}>${esc(n)}</option>`;
+  return `<div class="wk"><button data-a="wk" data-v="-1" aria-label="Önceki hafta">‹</button><b>${trh(gunT(0))} - ${trh(gunT(6))}<small>${wk === 0 ? 'Bu hafta' : wk === 1 ? 'Gelecek hafta' : wk === -1 ? 'Geçen hafta' : ''}</small></b><button data-a="wk" data-v="1" aria-label="Sonraki hafta">›</button></div>
+  ${DAYS.map((d, i) => { const q = W[i], v = N[i] ? q.id : ''; return `<div class="gn ${wk === 0 && i === bu ? 'bu' : ''} ${v ? 'dolu' : ''}"><span><b>${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][i]}</b>${gunT(i).getDate()}</span><div><select id="day${i}" data-gun="${i}" aria-label="${d}">${o('', 'Boş', v)}${o('mac', 'Maç günü', v)}${o('izin', 'Dinlenme', v)}${L.length ? `<optgroup label="Antrenmanlarım">${L.map(z => o('s:' + z.id, z.n || 'Adsız', v)).join('')}</optgroup>` : ''}<optgroup label="Hazır antrenman oluştur">${['Pas', 'Top saklama', 'Dripling', 'Bitiricilik', 'Hücum', 'Savunma', 'Geçiş'].map(k => o('+' + k, k + ' (75 dk)', v)).join('')}</optgroup><optgroup label="Tahtalarım">${idx().map(z => o(z.id, z.name, v)).join('')}</optgroup></select>${N[i]?.a ? `<small>${N[i].dk ? N[i].dk + ' dk · ' : ''}${esc(N[i].a)}</small>` : ''}</div>${v && v !== 'izin' ? `<input type="time" id="saat${i}" data-saat="${i}" value="${esc(q.s)}" aria-label="${d} saati">` : ''}${N[i]?.s || N[i]?.p ? `<button data-a="gunac" data-v="${i}">Aç</button>` : ''}</div>`; }).join('')}
+  <p>${A.length ? `Bu planda ${A.length} antrenman${dk ? `, toplam ${dk} dakika` : ''} var.` : 'Bir güne dokunup antrenman seç ya da hazır antrenman oluştur.'}</p>
+  <div class="row">${A.length || Object.keys(W).length ? '<button class="main" data-a="plan">Planı resim olarak kaydet</button>' : ''}${!Object.keys(W).length && haftalar()[wKey(-1)] ? '<button data-a="wcopy">Önceki haftayı kopyala</button>' : ''}</div>`;
+}
 async function weekPlan() {
-  const d = await saver(); if (!d) return; persist(); const p = store.get('tt2-plan') || {}, R = DAYS.map((n, i) => { const id = p[i], ss = id?.startsWith?.('s:') && ses().find(z => 's:' + z.id === id); if (ss) return [n, [ss.n || 'Antrenman', sesDk(ss) + ' dk'].join('  ·  '), ss.L.map(z => z.n).join(', ')]; const q = id && store.get('tt2-p-' + id), nm = idx().find(z => z.id === id)?.name; return q && nm ? [n, [q.meta?.name || nm, q.meta?.dk && q.meta.dk + ' dk', q.meta?.tk].filter(Boolean).join('  ·  '), counts(q).map(([k, v]) => `${v} ${gname(k)}`).join(', ')] : [n, '', '']; });
-  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; x.fillStyle = '#1f4837'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#fff'; x.font = `800 68px ${S.FONT}`; x.fillText('Haftalık plan', 48, 100);
-  R.forEach(([n, t, e], i) => { const y = 140 + i * 168; x.fillStyle = t ? '#336955' : '#28523f'; x.fillRect(48, y, 984, 154); x.fillStyle = '#ffe94a'; x.font = `700 36px ${S.FONT}`; x.fillText(n, 72, y + 60); x.fillStyle = '#fff'; x.font = `700 36px ${S.FONT}`; if (t) { wrap(x, t, 290, y + 56, 715, 38, 1); x.fillStyle = '#c4dccf'; x.font = `500 27px ${S.FONT}`; wrap(x, e, 290, y + 96, 715, 32, 2); } }); deliver(d, 'haftalik-plan.png', await toBlob(c));
+  const d = await saver(); if (!d) return; persist(); const W = hafta();
+  const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350; x.fillStyle = '#1f4837'; x.fillRect(0, 0, 1080, 1350); x.fillStyle = '#fff'; x.font = `800 60px ${S.FONT}`; x.fillText('Haftalık plan', 48, 98); x.textAlign = 'right'; x.font = `600 38px ${S.FONT}`; x.fillStyle = '#c4dccf'; x.fillText(`${trh(gunT(0))} - ${trh(gunT(6))}`, 1032, 96); x.textAlign = 'left';
+  DAYS.forEach((n, i) => { const q = gunNe(W[i]), y = 140 + i * 168; x.fillStyle = q ? '#336955' : '#28523f'; x.fillRect(48, y, 984, 154); x.fillStyle = '#ffe94a'; x.font = `700 36px ${S.FONT}`; x.fillText(n, 72, y + 60); x.fillStyle = '#c4dccf'; x.font = `600 28px ${S.FONT}`; x.fillText([trh(gunT(i)), q && W[i].s].filter(Boolean).join('  ·  '), 72, y + 102); if (!q) return; x.fillStyle = '#fff'; x.font = `700 36px ${S.FONT}`; wrap(x, [q.n, q.dk && q.dk + ' dk'].filter(Boolean).join('  ·  '), 320, y + 56, 690, 38, 1); if (q.a) { x.fillStyle = '#c4dccf'; x.font = `500 27px ${S.FONT}`; wrap(x, q.a, 320, y + 96, 690, 32, 2); } }); deliver(d, 'haftalik-plan.png', await toBlob(c));
 }
 async function mkLink() { let db = null; try { db = await window.claude?.use('db'); } catch { } if (!db) return ask('Link oluşturmak için claude.ai üzerinde giriş yapmış olman gerekir.', [['Tamam']]); const id = 's' + Math.random().toString(36).slice(2, 9).padEnd(7, '0'); try { await db.doc('shares/' + id).set({ d: JSON.stringify(pr), t: Date.now() }); $('lk').value = LINK + id; $('lk').select(); navigator.clipboard?.writeText(LINK + id).catch(() => { }); } catch { ask('Link oluşturulamadı.', [['Tamam']]); } }
 async function shared(id) { let db = null; try { db = await window.claude?.use('db'); } catch { } if (!db) return; try { const s = await db.doc('shares/' + id).get(); if (!s.exists) return ask('Bu paylaşım bulunamadı.', [['Tamam']]); stop(); persist(); const d = convert(JSON.parse(s.data().d)); readOnly = true; pr = d; cur = 0; sel = null; view = null; hist = [JSON.stringify(pr)]; redo = []; ui(); panel(); mark(); ask('Paylaşılan taktik açıldı. Projelerine kopyalayalım mı?', [['Kopyala', () => { create(d.meta.name || 'Paylaşılan', d); ui(); }, 'main'], ['Sadece izle']]); } catch { ask('Paylaşılan taktik açılamadı.', [['Tamam']]); } }
@@ -2959,10 +3216,10 @@ function sesPages() { // her sayfada dört çalışma
 /* ---------- çalışma kütüphanesi ---------- */
 const lib = { q: '', cat: '', konu: '', yas: '', form: null }, KONU = ['Isınma', 'Pas', 'Top saklama', 'Dripling', 'Bitiricilik', 'Hücum', 'Savunma', 'Baskı', 'Geçiş', 'Kaleci', 'Kondisyon', 'Duran top', 'Taktik'], YAS = [6, 8, 10, 12, 14, 16, 18], minis = {}, low = s => String(s || '').toLocaleLowerCase('tr');
 function mini(d, sc = 2) { // kart için küçük kuş bakışı çizim
-  const c = document.createElement('canvas'), x = c.getContext('2d'), f = d.frames.reduce((a, b) => b.lines.length > a.lines.length ? b : a, d.frames[0]), F0 = S.FIELDS[d.field.type] || S.FIELDS.tam, B = S.bounds(F0), k = Math.min(150 / (B.x * 2 + 4), 112 / (F0.l + 4)), X = v => 80 + v * k, Z = v => 60 + (v - (B.z0 + B.z1) / 2) * k; c.width = 160 * sc; c.height = 120 * sc; x.scale(sc, sc); x.fillStyle = '#46886a'; x.fillRect(0, 0, 160, 120); x.strokeStyle = '#ffffff90'; x.lineWidth = .8; x.strokeRect(X(-B.x), Z(B.z0), B.x * 2 * k, F0.l * k); x.strokeRect(X(-20), Z(B.z0), 40 * k, 16.5 * k); if (F0.l > 60) { x.strokeRect(X(-20), Z(B.z1 - 16.5), 40 * k, 16.5 * k); x.beginPath(); x.moveTo(X(-B.x), 60); x.lineTo(X(B.x), 60); x.stroke(); }
+  const c = document.createElement('canvas'), x = c.getContext('2d'), pn = q => q.lines.reduce((a, l) => a + (l.k === 'run' ? 1 : 2), 0), f = d.frames.reduce((a, b) => pn(b) > pn(a) ? b : a, d.frames[0]), F0 = S.FIELDS[d.field.type] || S.FIELDS.tam, B = S.bounds(F0), k = Math.min(150 / (B.x * 2 + 4), 112 / (F0.l + 4)), X = v => 80 + v * k, Z = v => 60 + (v - (B.z0 + B.z1) / 2) * k; c.width = 160 * sc; c.height = 120 * sc; x.scale(sc, sc); x.fillStyle = '#46886a'; x.fillRect(0, 0, 160, 120); x.strokeStyle = '#ffffff90'; x.lineWidth = .8; x.strokeRect(X(-B.x), Z(B.z0), B.x * 2 * k, F0.l * k); x.strokeRect(X(-20), Z(B.z0), 40 * k, 16.5 * k); if (F0.l > 60) { x.strokeRect(X(-20), Z(B.z1 - 16.5), 40 * k, 16.5 * k); x.beginPath(); x.moveTo(X(-B.x), 60); x.lineTo(X(B.x), 60); x.stroke(); }
   for (const l of f.lines) { const P = S.path(l); x.strokeStyle = l.c || S.KIND[l.k]?.c || '#fff'; x.lineWidth = 1.5; x.setLineDash(l.k === 'run' ? [3, 2] : []); x.beginPath(); P.forEach((p, j) => x[j ? 'lineTo' : 'moveTo'](X(p[0]), Z(p[1]))); x.stroke(); } x.setLineDash([]); for (const i of f.items) { if (i.t === 'zone' || i.t === 'text') continue; x.fillStyle = i.t === 'ball' ? '#fff' : S.colorOf(i, d); x.strokeStyle = '#0009'; x.lineWidth = .8; x.beginPath(); i.t === 'g' ? x.rect(X(i.x) - 2, Z(i.z) - 2, 4, 4) : x.arc(X(i.x), Z(i.z), i.t === 'ball' ? 1.8 : 4, 0, 7); x.fill(); x.stroke(); } return c;
 }
-function libAll() { const own = store.get('tt2-tpl') || []; return [...own.map((t, i) => ({ id: 'o' + i, own: i, name: t.name, cat: t.f || 'Benim', yas: t.yas, konu: t.konu, n: t.data?.frames?.length || 1, get: () => t.data })), ...Object.entries(TPL).map(([k, t]) => ({ id: k, name: t[0], cat: t[2] || 'Hazır çalışmalar', yas: t[4]?.yas, konu: t[4]?.konu, note: t[3], get: () => drill(t[1]) }))]; }
+function libAll() { const own = store.get('tt2-tpl') || []; return [...own.map((t, i) => ({ id: 'o' + i, own: i, name: t.name, cat: t.f || 'Şablonlarım', yas: t.yas, konu: t.konu, n: t.data?.frames?.length || 1, get: () => t.data })), ...Object.entries(TPL).map(([k, t]) => ({ id: k, name: t[0], cat: t[2] || 'Hazır çalışmalar', yas: t[4]?.yas, konu: t[4]?.konu, note: t[3], get: () => drill(t[1]) }))]; }
 const isMac = t => t.own == null && !/Antrenman/.test(t.cat), dkOf = t => DRILL[t.id]?.[0] || 15, facts = {};
 function fact(t) { if (t.own == null && facts[t.id]) return facts[t.id]; const d = fix(t.get()), f = { d, n: d.frames[0].items.filter(i => i.t === 'p').length, g: counts(d), a: S.FIELDS[d.field.type].n, notes: d.frames.map(q => q.note).filter(Boolean) }; if (t.own == null) facts[t.id] = f; return f; }
 function libList() {
@@ -2970,10 +3227,10 @@ function libList() {
   return L.length ? L.map(t => `<div class="lc"><button data-a="ldet" data-v="${t.id}"><i data-mini="${t.id}"></i><b>${esc(t.name)}</b><small data-fact="${t.id}">${[mac ? '' : dkOf(t) + ' dk', t.yas && t.yas + '+ yaş', t.konu].filter(Boolean).map(esc).join(' · ') || esc(t.cat)}</small></button>${lib.add != null ? `<div><button class="main" data-a="sadd" data-v="${t.id}">Ekle</button></div>` : ''}</div>`).join('') : '<p>Bu aramaya uyan çalışma yok.</p>';
 }
 function libDetail(t) { // çalışma sayfası: ne, kaç kişi, hangi malzeme, nasıl oynanır
-  const f = fact(t), [oz, ko] = String(t.note || t.get().meta?.not || '').split(/\s*Koçluk noktası:\s*/), v = DRILL[t.id], K = ko && ko[0].toLocaleUpperCase('tr') + ko.slice(1);
+  const f = fact(t), [oz, ko] = String(t.note || t.get().meta?.not || '').split(/\s*Koçluk noktası:\s*/), v = DRILL[t.id], am = window.AMAC[t.id], K = ko && ko[0].toLocaleUpperCase('tr') + ko.slice(1);
   return `<div class="row two"><button data-a="lback">Geri</button><button class="main" data-a="lopen" data-v="${t.id}">Sahada aç</button></div><i class="big" data-mini="${t.id}"></i><h2>${esc(t.name)}</h2>
   <dl class="fc">${[['Süre', isMac(t) ? '' : dkOf(t) + ' dk'], ['Oyuncu', f.n], ['Alan', f.a], ['Yaş', t.yas ? t.yas + '+' : '']].filter(q => q[1]).map(q => `<div><dt>${q[0]}</dt><dd>${esc(q[1])}</dd></div>`).join('')}</dl>${f.g.length ? `<p><b>Malzeme:</b> ${f.g.map(([k, n]) => `${n} ${gname(k).toLocaleLowerCase('tr')}`).join(', ')}</p>` : ''}
-  ${oz ? `<p>${esc(oz)}</p>` : ''}${f.notes.length ? `<h3>Nasıl oynanır?</h3><ol>${f.notes.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}${K ? `<h3>Koçluk noktası</h3><p>${esc(K)}</p>` : ''}${v ? `<h3>Kolaylaştır</h3><p>${v[1]}</p><h3>Zorlaştır</h3><p>${v[2]}</p>` : ''}
+  ${am ? `<h3>Amaç</h3><p>${am[0]}</p>` : ''}${oz ? `<h3>Kurulum ve süre</h3><p>${esc(oz)}</p>` : ''}${f.notes.length ? `<h3>Nasıl oynanır?</h3><ol>${f.notes.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}${K ? `<h3>Dikkat et</h3>${am ? `<ul>${[K.replace(/\.$/, ''), am[1], am[2]].map(q => `<li>${esc(q)}</li>`).join('')}</ul>` : `<p>${esc(K)}</p>`}` : ''}${v ? `<h3>Kolaylaştır</h3><p>${v[1]}</p><h3>Zorlaştır</h3><p>${v[2]}</p>` : ''}
   <div class="row">${isMac(t) ? '' : `<button data-a="sadd" data-v="${t.id}">Antrenmana ekle</button>`}${t.own != null ? `<button data-a="tedit" data-v="${t.own}">Düzenle</button><button data-a="tdel" data-v="${t.own}">Sil</button>` : ''}</div>`;
 }
 let io = null; function libDraw() { io?.disconnect(); const A = Object.fromEntries(libAll().map(t => [t.id, t])); io = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { const el = e.target, t = A[el.dataset.mini]; io.unobserve(el); const k = t.own != null ? null : t.id; setTimeout(() => { try { const c = (k && minis[k]) || mini(fix(t.get())); if (k) minis[k] = c; el.replaceChildren(c); } catch (z) { console.warn(z); } }, 0); } }, { root: $('pbody'), rootMargin: '150px' }); document.querySelectorAll('[data-mini]').forEach(e => io.observe(e)); }
@@ -2989,27 +3246,27 @@ function sesAuto(dk, konu, yas) {
   return [...(wu ? [it(wu, w, 0)] : [{ n: 'Topla serbest ısınma', dk: w, b: 0 }]), ...M.map((t, i) => it(t, i ? main - a : nm > 1 ? a : main, 1)), ...(G.length && g > 15 ? [it(G[0], 10, 2), { n: 'Çift kale maç', dk: g - 10, b: 2 }] : [{ n: 'Çift kale maç', dk: g, b: 2 }]), { n: 'Hafif koşu ve esneme', dk: c, b: 3 }];
 }
 function sesPanel() {
-  const s = sesNow(), L = ses(), p = store.get('tt2-plan') || {}, m = (k, l, t = 'text') => `<label class="f"><span>${l}</span><input type="${t}" id="m-${k}" data-m="${k}" value="${esc(pr.meta[k])}"></label>`, au = `<div class="pe"><h3>Hazır antrenman oluştur</h3><div class="row two">${sel1('au1', [[60, '60 dakika'], [75, '75 dakika'], [90, '90 dakika']], 75)}${sel1('au2', ['Pas', 'Top saklama', 'Dripling', 'Bitiricilik', 'Geçiş', 'Kondisyon'], '', 'Karışık konu')}${sel1('au3', YAS.map(y => [y, y + ' yaş']), 12, 'Her yaş')}<button class="main" data-a="sauto">Oluştur</button></div></div>`; let h = '';
+  const s = sesNow(), L = ses(), m = (k, l, t = 'text') => `<label class="f"><span>${l}</span><input type="${t}" id="m-${k}" data-m="${k}" value="${esc(pr.meta[k])}"></label>`, au = `<div class="pe"><h3>Hazır antrenman oluştur</h3><div class="row two">${sel1('au1', [[60, '60 dakika'], [75, '75 dakika'], [90, '90 dakika']], 75)}${sel1('au2', ['Pas', 'Top saklama', 'Dripling', 'Bitiricilik', 'Geçiş', 'Kondisyon'], '', 'Karışık konu')}${sel1('au3', YAS.map(y => [y, y + ' yaş']), 12, 'Her yaş')}<button class="main" data-a="sauto">Oluştur</button></div></div>`; let h = '';
   if (s) { const [n, G] = sesGear(s); h = `<div class="row sb">${L.length > 1 ? sel1('scur', L.map(q => [q.id, q.n || 'Adsız']), s.id) : ''}<button data-a="snew">Yeni</button></div><label class="f"><span>Antrenman adı</span><input type="text" id="sname" maxlength="40" value="${esc(s.n)}"></label>
     ${BOL.map((b, i) => { const I = s.L.map((q, j) => [q, j]).filter(q => q[0].b === i); return `<h3 class="bl">${b}<span>${I.reduce((a, q) => a + (+q[0].dk || 0), 0)} dk</span></h3>${I.map(([q, j]) => `<div class="si"><button data-a="sup" data-v="${j}" aria-label="Yukarı taşı" ${j ? '' : 'disabled'}>↑</button><b>${esc(q.n)}</b><input type="number" min="1" max="120" data-sdk="${j}" id="sd${j}" value="${q.dk}" aria-label="Dakika"><button data-a="sdel" data-v="${j}" aria-label="Çıkar">×</button></div>`).join('')}<button class="ad" data-a="spick" data-v="${i}">Çalışma ekle</button>`; }).join('')}
     <div class="tot"><b>Toplam ${sesDk(s)} dk</b>${n ? `<p>En çok ${n} oyuncu. ${G.length ? 'Getirilecek malzeme: ' + G.map(([k, v]) => `${v} ${gname(k).toLocaleLowerCase('tr')}`).join(', ') + '.' : ''}</p>` : ''}</div>
     <div class="row two"><button class="main" data-a="srun" ${s.L.length ? '' : 'disabled'}>Antrenmanı başlat</button><button data-a="spdf" ${s.L.length ? '' : 'disabled'}>PDF indir</button></div><button data-a="srem">Bu antrenmanı sil</button>`; }
   return `${s ? h + `<details data-d="c" ${seans.c ? 'open' : ''}><summary>Hazır antrenman</summary>${au}</details>` : `<p>Süreyi ve konuyu seç, ısınmadan soğumaya bir antrenman hazır gelsin. İstersen boş başla.</p>${au}<button data-a="snew">Boş antrenman</button>`}
-  <details ${seans.b ? 'open' : ''} data-d="b"><summary>Haftalık plan</summary>${DAYS.map((d, i) => { const o = (id, n) => `<option value="${esc(id)}" ${p[i] === id ? 'selected' : ''}>${esc(n)}</option>`; return `<label class="day"><b>${d}</b><select id="day${i}" data-day="${i}"><option value="">Boş</option>${L.length ? `<optgroup label="Antrenmanlar">${L.map(q => o('s:' + q.id, q.n || 'Adsız')).join('')}</optgroup>` : ''}<optgroup label="Projeler">${idx().map(q => o(q.id, q.name)).join('')}</optgroup></select></label>`; }).join('')}<button data-a="plan">Planı kaydet (PNG)</button></details>
-  <details ${seans.a ? 'open' : ''} data-d="a"><summary>Sahadaki çalışma</summary>${m('name', 'Çalışma adı')}${m('club', 'Kulüp / takım')}${m('dk', 'Süre (dk)', 'number')}${m('tk', 'Tekrar / set')}<label class="f"><span>Notlar</span><textarea id="m-not" rows="3" data-m="not">${esc(pr.meta.not)}</textarea></label><div class="row"><button data-a="card">Kart olarak indir (PNG)</button><button data-a="tsave">Çalışmalarıma kaydet</button></div></details>`;
+  <details ${seans.a ? 'open' : ''} data-d="a"><summary>Sahadaki çalışma</summary>${m('name', 'Çalışma adı')}${m('club', 'Kulüp / takım')}${m('dk', 'Süre (dk)', 'number')}${m('tk', 'Tekrar / set')}<label class="f"><span>Notlar</span><textarea id="m-not" rows="3" data-m="not">${esc(pr.meta.not)}</textarea></label><div class="row"><button data-a="card">Kart olarak indir (PNG)</button><button data-a="tsave">Şablon olarak kaydet</button></div></details>`;
 }
 function seans() {
   const g = lib.form, A = libAll(), T = seans.t ||= 'cal', mac = T === 'mac', d = lib.d && A.find(t => t.id === lib.d); if (d) return libDetail(d);
-  if (g) { const fs = [...new Set(A.filter(t => t.own != null).map(t => t.cat))]; return `<div class="pe"><h3>${g.i == null ? 'Çalışmalarıma kaydet' : 'Çalışmayı düzenle'}</h3><label class="f"><span>Adı</span><input type="text" id="lfn" maxlength="40" value="${esc(g.name)}"></label><label class="f"><span>Klasör</span><input type="text" id="lff" maxlength="24" list="lfl" placeholder="Örnek: U14 salı" value="${esc(g.f)}"><datalist id="lfl">${fs.map(f => `<option value="${esc(f)}">`).join('')}</datalist></label><div class="row two"><label class="f"><span>Yaş</span>${sel1('lfy', YAS.map(y => [y, y + ' ve üstü']), g.yas, 'Hepsi')}</label><label class="f"><span>Konu</span>${sel1('lfk', KONU, g.konu, 'Seçilmedi')}</label></div><div class="row"><button class="main" data-a="tput">Kaydet</button><button data-a="tcan">Vazgeç</button></div></div>`; }
-  const top = `<div class="seg">${[['cal', 'Çalışmalar'], ['plan', 'Antrenmanım'], ['mac', 'Maç']].map(q => `<button data-a="stab" data-v="${q[0]}" class="${T === q[0] ? 'on' : ''}">${q[1]}</button>`).join('')}</div>`; if (T === 'plan') return top + sesPanel();
+  if (g) { const fs = [...new Set(A.filter(t => t.own != null).map(t => t.cat))]; return `<div class="pe"><h3>${g.i == null ? 'Şablon olarak kaydet' : 'Şablonu düzenle'}</h3><label class="f"><span>Adı</span><input type="text" id="lfn" maxlength="40" value="${esc(g.name)}"></label><label class="f"><span>Klasör</span><input type="text" id="lff" maxlength="24" list="lfl" placeholder="Örnek: U14 salı" value="${esc(g.f)}"><datalist id="lfl">${fs.map(f => `<option value="${esc(f)}">`).join('')}</datalist></label><div class="row two"><label class="f"><span>Yaş</span>${sel1('lfy', YAS.map(y => [y, y + ' ve üstü']), g.yas, 'Hepsi')}</label><label class="f"><span>Konu</span>${sel1('lfk', KONU, g.konu, 'Seçilmedi')}</label></div><div class="row"><button class="main" data-a="tput">Kaydet</button><button data-a="tcan">Vazgeç</button></div></div>`; }
+  const top = `<div class="seg">${[['cal', 'Çalışmalar'], ['plan', 'Antrenmanım'], ['hafta', 'Hafta'], ['mac', 'Maç']].map(q => `<button data-a="stab" data-v="${q[0]}" class="${T === q[0] ? 'on' : ''}">${q[1]}</button>`).join('')}</div>`; if (T === 'plan') return top + sesPanel(); if (T === 'hafta') return top + haftaPanel();
   const P = A.filter(t => isMac(t) === mac), C = mac ? [...new Set(P.map(t => t.cat))] : [...new Set([...P.filter(t => t.own != null).map(t => t.cat), ...KONU.filter(k => P.some(t => t.konu === k))])];
   return top + (mac ? `<button class="main wd" data-a="live">Serbest oyun</button><p>Pası sen seç, savunma ve kaleci canlı cevap versin.</p><div class="row two"><button data-a="sunum">Takıma anlat</button><button data-a="quiz">Taktik testi</button></div>` : lib.add != null ? `<div class="row sb"><p><b>${BOL[lib.add]}</b> için çalışma seç.</p><button data-a="sfree">Elle yaz</button><button data-a="scan">Vazgeç</button></div>` : '')
-    + `<div class="fl"><input type="text" id="lq" data-lq placeholder="Çalışma ara" value="${esc(lib.q)}" aria-label="Çalışma ara">${sel1('ly', YAS.map(y => [y, y + ' yaş']), lib.yas, 'Her yaş')}</div><div class="hs"><button data-a="lcat" data-v="" class="${lib.cat ? '' : 'on'}">Tümü</button>${C.map(c => `<button data-a="lcat" data-v="${esc(c)}" class="${lib.cat === c ? 'on' : ''}">${esc(c)}</button>`).join('')}</div><div id="lib">${libList()}</div>`;
+    + `<div class="fl ${mac || lib.add != null || !F().items.length ? '' : 'sbl'}"><input type="text" id="lq" data-lq placeholder="Çalışma ara" value="${esc(lib.q)}" aria-label="Çalışma ara">${mac || lib.add != null || !F().items.length ? '' : '<button data-a="tsave">Şablon kaydet</button>'}${sel1('lk', C.map(c => [esc(c), esc(c)]), lib.cat, mac ? 'Hepsi' : 'Tüm konular')}${sel1('ly', YAS.map(y => [y, y + ' yaş']), lib.yas, 'Her yaş')}</div><div id="lib">${libList()}</div>`;
 }
 $('pbody').addEventListener('toggle', e => { const d = e.target.dataset?.d; if (d) seans[d] = e.target.open; }, true);
 $('pbody').addEventListener('input', e => { const t = e.target; if ('lq' in t.dataset) { lib.q = t.value; reList(); } else if (t.id === 'fnote') { F().note = t.value; persist(); cap(); } else if (t.dataset.lg) { lg[t.dataset.lg] = t.checked; store.set('tt2-logoset', { v: lg.v, p: lg.p }); } else if (t.id === 'logof') { readLogo(t.files[0]); t.value = ''; } });
-$('pbody').addEventListener('change', e => { const t = e.target; if (t.id === 'ly') { lib.yas = t.value; reList(); } else if (t.id === 'scur') { store.set('tt2-sesc', t.value); panel(); } else if (t.id === 'sname') sesSet(q => { q.n = t.value.trim() || 'Antrenman'; }, true); else if (t.dataset.sdk) sesSet(q => { q.L[+t.dataset.sdk].dk = Math.max(1, Math.min(120, +t.value || 1)); }); else if (t.id === 'fnote') save(); });
+$('pbody').addEventListener('change', e => { const t = e.target; if (t.dataset.gun) { const i = t.dataset.gun; let v = t.value; if (v[0] === '+') { const k = v.slice(1), c = store.get('tt2-sesc'); v = 's:' + sesNew(`${k} antrenmanı`, sesAuto(75, k, '')).id; if (c) store.set('tt2-sesc', c); } haftaSet(W => { (W[i] ||= {}).id = v; }); panel(); } else if (t.dataset.saat) haftaSet(W => { W[t.dataset.saat].s = t.value; }); else if (t.id === 'ly') { lib.yas = t.value; reList(); } else if (t.id === 'lk') { lib.cat = t.value; reList(); } else if (t.id === 'scur') { store.set('tt2-sesc', t.value); panel(); } else if (t.id === 'sname') sesSet(q => { q.n = t.value.trim() || 'Antrenman'; }, true); else if (t.dataset.sdk) sesSet(q => { q.L[+t.dataset.sdk].dk = Math.max(1, Math.min(120, +t.value || 1)); }); else if (t.id === 'fnote') save(); });
 Object.assign(ACT, {
+  wk(v) { wk += +v; panel(); }, wcopy() { const o = clone(haftalar()[wKey(-1)] || {}); haftaSet(W => Object.assign(W, o)); panel(); }, gunac(i) { const q = gunNe(hafta()[i]); if (q?.s) { store.set('tt2-sesc', q.s); seans.t = 'plan'; panel(); $('pbody').scrollTop = 0; } else if (q?.p) ACT.open(q.p); },
   sunum: () => startSunum(), quiz: () => ask('Pozisyon kritik anda durur, sen doğru pası bulursun.', [['Bu tahtadan sor', () => startQuiz(), 'main'], ['Karışık test', () => startQuiz(true)], ['Vazgeç']]), lcat(v) { lib.cat = v; panel(); },
   stab(v) { seans.t = v; lib.cat = ''; lib.q = ''; if (v !== 'cal') lib.add = null; panel(); $('pbody').scrollTop = 0; }, ldet(v) { lib.y = $('pbody').scrollTop; lib.d = v; panel(); $('pbody').scrollTop = 0; }, lback() { lib.d = null; panel(); $('pbody').scrollTop = lib.y || 0; }, lopen(v) { const t = libAll().find(q => q.id === v); lib.d = null; create(t.name, t.get()); if (narrow()) tab = null; panel(); ui(); },
   sadd(v) { const t = libAll().find(q => q.id === v); if (!sesNow()) sesNew('Antrenman'); const b = lib.add ?? (t.konu === 'Isınma' ? 0 : 1); sesSet(s => { s.L.push({ k: t.own == null ? t.id : null, n: t.name, dk: dkOf(t), b, ...(t.own != null ? { d: t.get() } : {}) }); s.L = s.L.map((q, i) => [q, i]).sort((x, y) => x[0].b - y[0].b || x[1] - y[1]).map(q => q[0]); }, true); lib.d = null; lib.add = null; seans.t = 'plan'; panel(); say(`${t.name} eklendi`); },
@@ -3018,7 +3275,7 @@ Object.assign(ACT, {
   sauto() { const dk = +$('au1').value, k = $('au2').value, y = $('au3').value; sesNew(k ? `${k} antrenmanı` : 'Karışık antrenman', sesAuto(dk, k, y)); seans.c = false; panel(); $('pbody').scrollTop = 0; }, srun: () => startAn(), async spdf() { const d = await saver(); if (d) deliver(d, 'antrenman.pdf', pdf(withLogo('p', sesPages))); }, live: () => askLive(),
   tsave() { lib.form = { i: null, name: pr.meta.name || pname(), f: '', yas: '', konu: '' }; panel(); $('pbody').scrollTop = 0; }, tcan() { lib.form = null; panel(); },
   tedit(i) { lib.d = null; const t = store.get('tt2-tpl')[i]; lib.form = { i: +i, name: t.name, f: t.f || '', yas: t.yas || '', konu: t.konu || '' }; panel(); $('pbody').scrollTop = 0; },
-  tput() { const T = store.get('tt2-tpl') || [], g = lib.form, o = { name: $('lfn').value.trim() || 'Adsız', f: $('lff').value.trim(), yas: +$('lfy').value || '', konu: $('lfk').value }; if (g.i == null) T.unshift({ ...o, data: clone(pr) }); else Object.assign(T[g.i], o); if (!store.set('tt2-tpl', T)) return ask('Kaydedilemedi, bu tarayıcıda yer kalmamış olabilir.', [['Tamam']]); lib.form = null; lib.cat = ''; lib.q = ''; seans.t = 'cal'; panel(); say('Çalışmalarıma kaydedildi'); },
+  tput() { const T = store.get('tt2-tpl') || [], g = lib.form, o = { name: $('lfn').value.trim() || 'Adsız', f: $('lff').value.trim(), yas: +$('lfy').value || '', konu: $('lfk').value }; if (g.i == null) T.unshift({ ...o, data: clone(pr) }); else Object.assign(T[g.i], o); if (!store.set('tt2-tpl', T)) return ask('Kaydedilemedi, bu tarayıcıda yer kalmamış olabilir.', [['Tamam']]); lib.form = null; lib.cat = ''; lib.q = ''; seans.t = 'cal'; panel(); say('Şablon kaydedildi, listenin başında'); },
   pdf: () => planPdf(), rolepdf: () => rolePdf(), role(v) { const i = on(team).find(q => q.n === +v); if (i) rolePng(i); }, dlogo() { store.del('tt2-logo'); useLogo(null); panel(); }
 });
 
